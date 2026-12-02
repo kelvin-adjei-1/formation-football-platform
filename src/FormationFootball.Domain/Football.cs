@@ -1,28 +1,81 @@
 namespace FormationFootball.Domain;
 
-public sealed class Competition
+public interface IAuditedRecord
+{
+    DateTimeOffset CreatedAtUtc { get; set; }
+    DateTimeOffset UpdatedAtUtc { get; set; }
+}
+
+public sealed class Competition : IAuditedRecord
 {
     public Guid Id { get; set; }
     public required string Name { get; set; }
+    public string? ShortName { get; set; }
     public required string CountryCode { get; set; }
+    public string? Type { get; set; }
+    public string? Gender { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTimeOffset CreatedAtUtc { get; set; }
+    public DateTimeOffset UpdatedAtUtc { get; set; }
 }
 
-public sealed class Season
+public sealed class Season : IAuditedRecord
 {
     public Guid Id { get; set; }
     public Guid CompetitionId { get; set; }
     public required string Name { get; set; }
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
+    public string Status { get; set; } = "active";
+    public DateTimeOffset CreatedAtUtc { get; set; }
+    public DateTimeOffset UpdatedAtUtc { get; set; }
 }
 
-public sealed class Team
+public sealed class Team : IAuditedRecord
 {
     public Guid Id { get; set; }
     public required string Name { get; set; }
+    public string NormalizedName { get; private set; } = null!;
+    public string? ShortName { get; set; }
+    public string? CountryCode { get; set; }
+    public DateTimeOffset CreatedAtUtc { get; set; }
+    public DateTimeOffset UpdatedAtUtc { get; set; }
 }
 
-public sealed class Match
+public sealed class Player : IAuditedRecord
+{
+    public Guid Id { get; set; }
+    public required string DisplayName { get; set; }
+    public string NormalizedDisplayName { get; private set; } = null!;
+    public string? FirstName { get; set; }
+    public string? LastName { get; set; }
+    public DateOnly? BirthDate { get; set; }
+    public string? NationalityCode { get; set; }
+    public DateTimeOffset CreatedAtUtc { get; set; }
+    public DateTimeOffset UpdatedAtUtc { get; set; }
+}
+
+public sealed class TeamSeason : IAuditedRecord
+{
+    public Guid TeamId { get; set; }
+    public Guid SeasonId { get; set; }
+    public string ParticipationState { get; set; } = "active";
+    public DateTimeOffset CreatedAtUtc { get; set; }
+    public DateTimeOffset UpdatedAtUtc { get; set; }
+}
+
+public sealed class ExternalIdentity : IAuditedRecord
+{
+    public Guid Id { get; set; }
+    public required string Source { get; set; }
+    public required string EntityType { get; set; }
+    public required string ExternalId { get; set; }
+    public Guid CanonicalId { get; set; }
+    public DateTimeOffset CreatedAtUtc { get; set; }
+    public DateTimeOffset UpdatedAtUtc { get; set; }
+}
+
+public sealed class Match : IAuditedRecord
 {
     public Guid Id { get; set; }
     public Guid SeasonId { get; set; }
@@ -30,10 +83,13 @@ public sealed class Match
     public Guid AwayTeamId { get; set; }
     public DateTime KickoffUtc { get; set; }
     public required string Status { get; set; }
+    public string? Round { get; set; }
     public int? HomeScore { get; set; }
     public int? AwayScore { get; set; }
     public required Team HomeTeam { get; set; }
     public required Team AwayTeam { get; set; }
+    public DateTimeOffset CreatedAtUtc { get; set; }
+    public DateTimeOffset UpdatedAtUtc { get; set; }
 }
 
 public static class MatchRules
