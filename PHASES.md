@@ -12,9 +12,9 @@ The [design plan](./FormationFootballPlatform_Software_Design_Plan.pdf) remains 
 
 ## Phase 1 — canonical foundation
 
-**Status:** Partial: competition, season, team and match schema, initial migration and local synthetic seed exist.
+**Status:** Partial: canonical player and team-season entities, source identity crosswalk, normalized-name indexes, audit timestamps, and an additive migration are implemented. PostgreSQL integration tests passed against a disposable database for migrations, selected constraints and seed replay.
 
-**Work:** Complete player and team-season entities, source identity crosswalk, timestamps and provenance; implement documented match/season invariants and required uniqueness/indexes. Review migration SQL and use an explicit migration release process.
+**Work:** Run and extend PostgreSQL integration coverage; validate generic source-identity targets and cross-row team/season consistency at the application boundary; confirm status semantics; review migration SQL and use an explicit migration release process.
 
 **Exit:** All Volume 1 entities and rules implemented; PostgreSQL integration tests verify constraints and migrations on clean and previous schemas; seed supports a complete competition-to-match demonstration.
 

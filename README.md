@@ -4,9 +4,9 @@ Local-first football data foundation based on [the software design plan](./Forma
 
 ## What is implemented
 
-This is the first **vertical-slice MVP**, not all of Volume 1: a synthetic competition, season, teams and fixture; a PostgreSQL schema and migration; a repeatable demo-data loader; read-only ASP.NET Core endpoints; and an Angular fixture browser with season filtering and match pagination. No external football data is included. Times are stored in UTC and shown in the browser's local time.
+This is the first **vertical-slice MVP**, not all of Volume 1: synthetic competition, season, team, player, participation, source-identity and fixture records; a PostgreSQL schema and migrations; a repeatable demo-data loader; read-only ASP.NET Core endpoints; and an Angular fixture browser with season filtering and match pagination. No external football data is included. Times are stored in UTC and shown in the browser's local time.
 
-The loader only inserts fixed synthetic records if missing. It is not a general import pipeline, does not update existing records, and must not be used concurrently. The catalog endpoints currently return at most 100 records; only matches support cursor pagination. Players, participation, source identities, admin/import APIs, authentication, deployment hardening and the rest of the design are not yet implemented. Do not expose this prototype publicly or use it for production data.
+The loader only inserts fixed synthetic records if missing. It is not a general import pipeline, does not update existing records, and must not be used concurrently. Source identities use generic canonical IDs, so referential validation belongs to the future ingestion resolver and is not yet enforced. The catalog endpoints currently return at most 100 records; only matches support cursor pagination. Player and team-season read APIs, admin/import APIs, authentication, deployment hardening and the rest of the design are not yet implemented. Do not expose this prototype publicly or use it for production data.
 
 See [phase plans](./PHASES.md) for the remaining work and release gates.
 
@@ -65,10 +65,16 @@ Invalid page sizes and malformed cursors return HTTP 400 problem details. Data i
 ## Checks
 
 ```powershell
-dotnet test FormationFootballPlatform.sln
+dotnet test FormationFootballPlatform.sln --filter "Category!=Integration"
 cd web\formation-football-web
 npm run build
 npm test -- --watch=false
 ```
 
-PostgreSQL integration tests, contract tests, accessible browser flows, CI and operational validation are still required before release; see the phase plans.
+For PostgreSQL integration tests, use a disposable database named `formationfootball_test`. Its role must be allowed to create schemas. In the same PowerShell terminal that has `ConnectionStrings__Football` set to that database, run from the project directory:
+
+```powershell
+dotnet test tests\FormationFootball.Tests\FormationFootball.Tests.csproj --filter "Category=Integration"
+```
+
+Each test creates and removes its own uniquely named schema. The tests exercise migrations, database constraints and demo-loader replay; they fail if the connection string is missing or names a different database. Contract tests, accessible browser flows, CI and operational validation are still required before release; see the phase plans.
