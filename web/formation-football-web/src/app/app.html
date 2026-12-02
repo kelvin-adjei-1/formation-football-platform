@@ -1,0 +1,77 @@
+<div class="shell">
+  <header class="masthead">
+    <div class="brand"><span class="mark">F</span><span>FORMATION <small>FOOTBALL PLATFORM</small></span></div>
+    <span class="tag">FOUNDATION / VOLUME 01</span>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow"><span></span> THE MATCH CENTRE</p>
+      <h1>Football, in focus.</h1>
+      <p>A clearer view of the competitions, seasons and fixtures that make up the game.</p>
+      <div class="demo-note">SYNTHETIC DEMO DATA <span>·</span> No live scores</div>
+    </section>
+
+    <section class="content" aria-labelledby="matches-heading">
+      <div class="section-header">
+        <div><p class="eyebrow dark">EXPLORE THE GAME</p><h2 id="matches-heading">Fixtures &amp; results</h2></div>
+        <p>Kickoff times are shown in your local time.</p>
+      </div>
+      <div class="filters">
+        <div class="field">
+          <label for="competition">Competition</label>
+          <select #competitionFilter id="competition" [value]="selectedCompetition" (change)="changeCompetition(competitionFilter.value)">
+            <option value="">All competitions</option>
+            @for (competition of competitions(); track competition.id) {
+              <option [value]="competition.id">{{ competition.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="season">Season</label>
+          <select #seasonFilter id="season" [value]="selectedSeason" [disabled]="seasonsLoading() || seasonsError()" (change)="changeSeason(seasonFilter.value)">
+            <option value="">All seasons</option>
+            @for (season of seasons(); track season.id) {
+              <option [value]="season.id">{{ season.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      @if (catalogError()) {
+        <p class="notice" role="alert">Competitions could not be loaded. <button (click)="loadCompetitions()">Try again</button></p>
+      }
+      @if (seasonsError()) {
+        <p class="notice" role="alert">Seasons could not be loaded. <button (click)="loadSeasons()">Try again</button></p>
+      }
+      @if (selectedCompetition && !selectedSeason) {
+        @if (seasonsLoading()) {
+          <div class="state" role="status">Loading seasons…</div>
+        } @else if (!seasonsError() && seasons().length === 0) {
+          <div class="state">No seasons found for this competition.</div>
+        } @else if (!seasonsError()) {
+          <div class="state">Select a season to see fixtures for this competition.</div>
+        }
+      } @else {
+        @if (loading() && matches().length === 0) { <div class="state" role="status">Loading fixtures…</div> }
+        @if (!loading() && !matchesError() && matches().length === 0) { <div class="state">No fixtures found for this selection.</div> }
+        @if (matches().length > 0) {
+          <div class="match-list">
+            @for (match of matches(); track match.id) {
+              <article class="match">
+                <div class="match-meta"><span>{{ match.kickoffUtc | date:'EEE, d MMM y' }}</span><span>{{ match.kickoffUtc | date:'shortTime' }}</span></div>
+                <div class="clubs"><strong>{{ match.home.name }}</strong><span class="score">{{ match.score ? match.score.home + ' – ' + match.score.away : 'vs' }}</span><strong>{{ match.away.name }}</strong></div>
+                <span class="status">{{ match.status }}</span>
+              </article>
+            }
+          </div>
+        }
+        @if (matchesError()) {
+          <p class="notice" role="alert">Fixtures are unavailable. Check that the API is running. <button (click)="retryMatches()">Try again</button></p>
+        }
+        @if (nextCursor() && !matchesError()) {
+          <button class="more" [disabled]="loading()" (click)="loadMatches(nextCursor())">{{ loading() ? 'Loading…' : 'Load more fixtures' }}</button>
+        }
+      }
+    </section>
+  </main>
+  <footer><span>FORMATION FOOTBALL PLATFORM</span><span>Built for a better understanding of the game.</span></footer>
+</div>

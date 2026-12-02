@@ -1,0 +1,1257 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+3 0 obj
+<< /Length 3752 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.075 0.150 0.270 rg 0.00 532.00 612.00 260.00 re f
+0.000 0.430 0.480 rg 48.00 688.00 5.00 49.00 re f
+0.640 0.840 0.860 rg BT /F2 8.50 Tf 1 0 0 1 66.00 726.50 Tm (SOFTWARE DESIGN PLAN) Tj ET
+1.000 1.000 1.000 rg BT /F2 24.00 Tf 1 0 0 1 66.00 683.00 Tm (FormationFootballPlatform) Tj ET
+0.880 0.920 0.950 rg BT /F1 11.00 Tf 1 0 0 1 66.00 659.00 Tm (Implementation-ready blueprint for the Volume 1 foundation) Tj ET
+0.880 0.920 0.950 rg BT /F1 9.50 Tf 1 0 0 1 66.00 632.50 Tm (Teams | Players | Competitions | Seasons | Matches) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 485.80 Tm (Purpose) Tj ET
+0.130 0.170 0.220 rg BT /F1 10.00 Tf 1 0 0 1 48.00 466.00 Tm (Define a reliable, extensible football data platform that builds on the existing .NET multi-project) Tj ET
+0.130 0.170 0.220 rg BT /F1 10.00 Tf 1 0 0 1 48.00 451.50 Tm (direction and supports repeatable ingestion, a canonical PostgreSQL model, stable APIs, and an Angular) Tj ET
+0.130 0.170 0.220 rg BT /F1 10.00 Tf 1 0 0 1 48.00 437.00 Tm (analytics experience.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 414.30 Tm (Design at a glance) Tj ET
+0.970 0.980 0.985 rg 48.00 349.50 118.00 55.00 re f
+0.820 0.860 0.890 RG 0.70 w 48.00 349.50 118.00 55.00 re S
+0.000 0.430 0.480 rg 48.00 349.50 4.00 55.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 58.00 389.40 Tm (API) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 57.00 377.60 Tm (ASP.NET Core) Tj ET
+0.970 0.980 0.985 rg 180.00 349.50 118.00 55.00 re f
+0.820 0.860 0.890 RG 0.70 w 180.00 349.50 118.00 55.00 re S
+0.900 0.550 0.180 rg 180.00 349.50 4.00 55.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 190.00 389.40 Tm (Data) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 189.00 377.60 Tm (PostgreSQL + EF Core) Tj ET
+0.970 0.980 0.985 rg 312.00 349.50 118.00 55.00 re f
+0.820 0.860 0.890 RG 0.70 w 312.00 349.50 118.00 55.00 re S
+0.000 0.430 0.480 rg 312.00 349.50 4.00 55.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 322.00 389.40 Tm (Web) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 321.00 377.60 Tm (Angular features) Tj ET
+0.970 0.980 0.985 rg 444.00 349.50 118.00 55.00 re f
+0.820 0.860 0.890 RG 0.70 w 444.00 349.50 118.00 55.00 re S
+0.900 0.550 0.180 rg 444.00 349.50 4.00 55.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 454.00 389.40 Tm (Ingest) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 453.00 377.60 Tm (Source adapters) Tj ET
+0.930 0.960 0.970 rg 48.00 280.50 516.00 54.00 re f
+0.000 0.430 0.480 rg 48.00 280.50 4.00 54.00 re f
+0.075 0.150 0.270 rg BT /F2 9.40 Tf 1 0 0 1 61.00 317.10 Tm (Volume 1 boundary) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 303.30 Tm (Deliver catalog and match foundations first. Defer detailed lineups, event feeds, derived) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 291.30 Tm (statistics, prediction, and AI behavior to later increments.) Tj ET
+0.380 0.430 0.500 rg BT /F1 8.30 Tf 1 0 0 1 48.00 264.20 Tm (Prepared for: FormationFootballPlatform project planning) Tj ET
+0.380 0.430 0.500 rg BT /F1 8.30 Tf 1 0 0 1 48.00 252.70 Tm (Architecture status: target design; validate against current repository before implementation) Tj ET
+0.380 0.430 0.500 rg BT /F1 8.30 Tf 1 0 0 1 48.00 241.20 Tm (Design basis: Stats Perform 12-Month Roadmap and project context) Tj ET
+0.380 0.430 0.500 rg BT /F1 8.30 Tf 1 0 0 1 48.00 229.70 Tm (Date: November 29, 2026) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (01) Tj ET
+endstream
+endobj
+4 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 3 0 R >>
+endobj
+5 0 obj
+<< /Length 5513 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (01 | PRODUCT AND SYSTEM BOUNDARY) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (Purpose, scope, and acceptance) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 682.00 Tm (The platform provides a trustworthy canonical foundation for football data products. Teams, players, competitions,) Tj ET
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 669.70 Tm (seasons, and matches must have stable identities and clear provenance so future event, analytics, and AI modules) Tj ET
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 657.40 Tm (can build on them.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 635.90 Tm (Volume 1 scope) Tj ET
+0.075 0.150 0.270 rg 48.00 603.10 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 8.00 Tf 1 0 0 1 53.00 612.10 Tm (Area) Tj ET
+1.000 1.000 1.000 rg BT /F2 8.00 Tf 1 0 0 1 163.00 612.10 Tm (Included foundation) Tj ET
+1.000 1.000 1.000 rg 48.00 584.90 516.00 18.20 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 584.90 m 564.00 584.90 l S
+0.075 0.150 0.270 rg BT /F2 8.00 Tf 1 0 0 1 53.00 591.10 Tm (Catalog) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 163.00 591.10 Tm (Competition, season, team, player, and source identity records.) Tj ET
+0.970 0.980 0.985 rg 48.00 566.70 516.00 18.20 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 566.70 m 564.00 566.70 l S
+0.075 0.150 0.270 rg BT /F2 8.00 Tf 1 0 0 1 53.00 572.90 Tm (Participation) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 163.00 572.90 Tm (Team-to-season participation; extensible seam for roster membership.) Tj ET
+1.000 1.000 1.000 rg 48.00 548.50 516.00 18.20 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 548.50 m 564.00 548.50 l S
+0.075 0.150 0.270 rg BT /F2 8.00 Tf 1 0 0 1 53.00 554.70 Tm (Matches) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 163.00 554.70 Tm (Fixture metadata, two participants, UTC kickoff, status, score, and round.) Tj ET
+0.970 0.980 0.985 rg 48.00 530.30 516.00 18.20 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 530.30 m 564.00 530.30 l S
+0.075 0.150 0.270 rg BT /F2 8.00 Tf 1 0 0 1 53.00 536.50 Tm (Ingestion) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 163.00 536.50 Tm (One permitted source format; batch import, validation, mapping, upsert, and report.) Tj ET
+1.000 1.000 1.000 rg 48.00 512.10 516.00 18.20 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 512.10 m 564.00 512.10 l S
+0.075 0.150 0.270 rg BT /F2 8.00 Tf 1 0 0 1 53.00 518.30 Tm (Experience) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 163.00 518.30 Tm (Angular browse/search/filter views with pagination and clear loading/empty/error states.) Tj ET
+0.970 0.980 0.985 rg 48.00 493.90 516.00 18.20 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 493.90 m 564.00 493.90 l S
+0.075 0.150 0.270 rg BT /F2 8.00 Tf 1 0 0 1 53.00 500.10 Tm (Operations) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 163.00 500.10 Tm (Local environment, automated checks, reviewed migrations, and deployment telemetry.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 471.70 Tm (Explicitly deferred) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 453.20 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 453.20 Tm (Detailed play-by-play events, lineups, substitutions, player statistics, tracking/video, xG, xT, match prediction,) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 441.40 Tm (and AI assistant behavior.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 428.60 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 428.60 Tm (Microservices, Kafka, Redis, multi-region deployment, and complex permissions until measured demand requires them.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 410.30 Tm (Volume 1 acceptance) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 391.80 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 391.80 Tm (Developer can run API, Angular app, and database locally from documented steps, with seeded demo data.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 379.00 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 379.00 Tm (Repeated imports do not duplicate source records; data-quality rejects are reviewable.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 366.20 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 366.20 Tm (API filters and pagination are documented; errors use a consistent contract.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 353.40 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 353.40 Tm (Domain rules, schema, tests, migrations, and a short demo are ready for review.) Tj ET
+0.930 0.960 0.970 rg 48.00 295.30 516.00 54.00 re f
+0.900 0.550 0.180 rg 48.00 295.30 4.00 54.00 re f
+0.075 0.150 0.270 rg BT /F2 9.40 Tf 1 0 0 1 61.00 331.90 Tm (Scope rule) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 318.10 Tm (Finish one end-to-end vertical slice before expanding the ERD. Add a concept when a current) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 306.10 Tm (use case or named next increment needs it.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (02) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 6565 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (02 | SYSTEM DESIGN) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (Logical architecture) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 682.00 Tm (Start with a modular monolith: one API host and one ingestion worker host, sharing explicit domain and application) Tj ET
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 670.00 Tm (modules. This keeps local development simple while allowing import and read traffic to scale independently.) Tj ET
+0.970 0.980 0.985 rg 48.00 581.00 150.00 66.00 re f
+0.820 0.860 0.890 RG 0.70 w 48.00 581.00 150.00 66.00 re S
+0.000 0.430 0.480 rg 48.00 581.00 4.00 66.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 58.00 631.90 Tm (Licensed source) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 57.00 620.10 Tm (File/API adapter; terms recorded) Tj ET
+0.970 0.980 0.985 rg 231.00 581.00 150.00 66.00 re f
+0.820 0.860 0.890 RG 0.70 w 231.00 581.00 150.00 66.00 re S
+0.900 0.550 0.180 rg 231.00 581.00 4.00 66.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 241.00 631.90 Tm (Ingestion worker) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 240.00 620.10 Tm (Stage, validate, map, upsert) Tj ET
+0.970 0.980 0.985 rg 414.00 581.00 150.00 66.00 re f
+0.820 0.860 0.890 RG 0.70 w 414.00 581.00 150.00 66.00 re S
+0.000 0.430 0.480 rg 414.00 581.00 4.00 66.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 424.00 631.90 Tm (PostgreSQL) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 423.00 620.10 Tm (Canonical + import metadata) Tj ET
+0.970 0.980 0.985 rg 293.00 448.00 150.00 66.00 re f
+0.820 0.860 0.890 RG 0.70 w 293.00 448.00 150.00 66.00 re S
+0.000 0.430 0.480 rg 293.00 448.00 4.00 66.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 303.00 498.90 Tm (ASP.NET Core API) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 302.00 487.10 Tm (Use cases, auth, query contracts) Tj ET
+0.970 0.980 0.985 rg 110.00 448.00 150.00 66.00 re f
+0.820 0.860 0.890 RG 0.70 w 110.00 448.00 150.00 66.00 re S
+0.900 0.550 0.180 rg 110.00 448.00 4.00 66.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 120.00 498.90 Tm (Angular app) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 119.00 487.10 Tm (Catalog, matches, analytics views) Tj ET
+0.000 0.430 0.480 RG 1.30 w 198.00 614.00 m 231.00 614.00 l S
+0.000 0.430 0.480 RG 1.30 w 381.00 614.00 m 414.00 614.00 l S
+0.900 0.550 0.180 RG 1.20 w 260.00 481.00 m 293.00 481.00 l S
+0.000 0.430 0.480 RG 1.10 w 443.00 514.00 m 474.00 581.00 l S
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 412.80 Tm (Runtime responsibilities) Tj ET
+0.075 0.150 0.270 rg 48.00 380.00 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 7.40 Tf 1 0 0 1 53.00 389.60 Tm (Component) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.40 Tf 1 0 0 1 154.00 389.60 Tm (Responsibility) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.40 Tf 1 0 0 1 404.00 389.60 Tm (Boundary) Tj ET
+1.000 1.000 1.000 rg 48.00 362.70 516.00 17.30 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 362.70 m 564.00 362.70 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 368.60 Tm (API host) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 154.00 368.60 Tm (HTTP routes, auth, validation, DTO mapping, OpenAPI.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 404.00 368.60 Tm (Stateless; no EF entities exposed.) Tj ET
+0.970 0.980 0.985 rg 48.00 345.40 516.00 17.30 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 345.40 m 564.00 345.40 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 351.30 Tm (Application) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 154.00 351.30 Tm (Catalog/match use cases, import orchestration, ports.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 404.00 351.30 Tm (No HTTP or provider SDK dependencies.) Tj ET
+1.000 1.000 1.000 rg 48.00 318.80 516.00 26.60 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 318.80 m 564.00 318.80 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 334.00 Tm (Domain) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 154.00 334.00 Tm (Canonical entities, invariants, value objects.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 404.00 334.00 Tm (No EF, ASP.NET, Angular, or vendor client) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 404.00 324.70 Tm (references.) Tj ET
+0.970 0.980 0.985 rg 48.00 301.50 516.00 17.30 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 301.50 m 564.00 301.50 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 307.40 Tm (Persistence) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 154.00 307.40 Tm (EF mappings, migrations, queries, transactions.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 404.00 307.40 Tm (Infrastructure adapter only.) Tj ET
+1.000 1.000 1.000 rg 48.00 274.90 516.00 26.60 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 274.90 m 564.00 274.90 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 290.10 Tm (Ingestion) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 154.00 290.10 Tm (Source parsing, staging, retry, mapping, batch status.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 404.00 290.10 Tm (Separate executable; same) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 404.00 280.80 Tm (application/domain contracts.) Tj ET
+0.970 0.980 0.985 rg 48.00 248.30 516.00 26.60 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 248.30 m 564.00 248.30 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 263.50 Tm (Angular) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 154.00 263.50 Tm (Typed API client, feature views, accessibility.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 404.00 263.50 Tm (Consumes versioned API, not database) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 404.00 254.20 Tm (schema.) Tj ET
+0.930 0.960 0.970 rg 48.00 186.30 516.00 54.00 re f
+0.000 0.430 0.480 rg 48.00 186.30 4.00 54.00 re f
+0.075 0.150 0.270 rg BT /F2 9.40 Tf 1 0 0 1 61.00 222.90 Tm (Why not microservices yet) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 209.10 Tm (One team, one relational store, and strong consistency needs favor a modular monolith. Split) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 197.10 Tm (only when independent deployment, scale, ownership, or fault isolation is demonstrated.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (03) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 6026 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (03 | .NET AND ANGULAR BOUNDARIES) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (Code structure and dependency rules) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 682.00 Tm (Keep the existing Domain / Application / Infrastructure / API separation. Names below are proposed; map them to) Tj ET
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 670.00 Tm (current projects before changing the solution.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 648.80 Tm (Proposed solution shape) Tj ET
+0.970 0.980 0.985 rg 48.00 496.00 516.00 143.00 re f
+0.820 0.860 0.890 RG 0.60 w 48.00 496.00 516.00 143.00 re S
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 60.00 621.00 Tm (FormationFootballPlatform.sln) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 60.00 608.00 Tm (src/) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 60.00 595.00 Tm (  FormationFootball.Domain/ Catalog; Matches) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 60.00 582.00 Tm (  FormationFootball.Application/ UseCases; Ports; DTOs) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 60.00 569.00 Tm (  FormationFootball.Infrastructure.Persistence/ EF; mappings; migrations) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 60.00 556.00 Tm (  FormationFootball.Infrastructure.Ingestion/ source adapters; parsers) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 60.00 543.00 Tm (  FormationFootball.Api/ endpoints; auth; OpenAPI; composition) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 60.00 530.00 Tm (  FormationFootball.Ingestion.Worker/ worker host; job trigger) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 60.00 517.00 Tm (web/formation-football-web/ Angular features and API client) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.00 Tf 1 0 0 1 60.00 504.00 Tm (tests/ Domain; Application; Integration; Contract; Web) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 467.80 Tm (Dependency direction) Tj ET
+0.075 0.150 0.270 rg 48.00 435.00 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 7.50 Tf 1 0 0 1 53.00 444.50 Tm (Layer) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.50 Tf 1 0 0 1 148.00 444.50 Tm (May depend on) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.50 Tf 1 0 0 1 353.00 444.50 Tm (Must not depend on) Tj ET
+1.000 1.000 1.000 rg 48.00 417.50 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 417.50 m 564.00 417.50 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 423.50 Tm (Domain) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 148.00 423.50 Tm (BCL and domain utilities.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 353.00 423.50 Tm (EF Core, HTTP, Angular, vendor clients.) Tj ET
+0.970 0.980 0.985 rg 48.00 400.00 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 400.00 m 564.00 400.00 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 406.00 Tm (Application) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 148.00 406.00 Tm (Domain and application abstractions.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 353.00 406.00 Tm (DbContext, endpoint classes, provider SDKs.) Tj ET
+1.000 1.000 1.000 rg 48.00 382.50 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 382.50 m 564.00 382.50 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 388.50 Tm (Infrastructure) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 148.00 388.50 Tm (Application/Domain contracts and adapters.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 353.00 388.50 Tm (Frontend code or endpoint implementation.) Tj ET
+0.970 0.980 0.985 rg 48.00 365.00 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 365.00 m 564.00 365.00 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 371.00 Tm (API / Worker) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 148.00 371.00 Tm (Application; infrastructure composition.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 353.00 371.00 Tm (Business rules embedded in controllers/jobs.) Tj ET
+1.000 1.000 1.000 rg 48.00 347.50 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 347.50 m 564.00 347.50 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 353.50 Tm (Angular) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 148.00 353.50 Tm (API contract and UI libraries.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 353.00 353.50 Tm (EF entities or database schema.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 325.30 Tm (Implementation rules) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 306.80 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 306.80 Tm (A use case describes what the platform does; an adapter describes how it talks to PostgreSQL or a source feed.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 294.00 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 294.00 Tm (Keep controllers/endpoints thin. Keep data mapping and source-specific normalization in infrastructure.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 281.20 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 281.20 Tm (Do not create a shared project solely to reuse server domain classes in Angular. Publish API contracts instead.) Tj ET
+0.930 0.960 0.970 rg 48.00 223.10 516.00 54.00 re f
+0.900 0.550 0.180 rg 48.00 223.10 4.00 54.00 re f
+0.075 0.150 0.270 rg BT /F2 9.40 Tf 1 0 0 1 61.00 259.70 Tm (Practical rule) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 245.90 Tm (Before editing project boundaries, inspect the current solution and preserve working) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 233.90 Tm (conventions unless a change improves a named requirement.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (04) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 6507 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (04 | CANONICAL CONCEPTS) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (Volume 1 domain model) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 682.00 Tm (Keep the canonical model normalized. External IDs and labels belong in source identity mappings, not as canonical) Tj ET
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 670.00 Tm (primary keys. Preserve provenance; do not collapse records based only on similar names.) Tj ET
+0.075 0.150 0.270 rg 48.00 640.00 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 7.20 Tf 1 0 0 1 53.00 649.80 Tm (Entity) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.20 Tf 1 0 0 1 151.00 649.80 Tm (Key fields / rules) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.20 Tf 1 0 0 1 425.00 649.80 Tm (Role) Tj ET
+1.000 1.000 1.000 rg 48.00 622.80 516.00 17.20 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 622.80 m 564.00 622.80 l S
+0.075 0.150 0.270 rg BT /F2 7.20 Tf 1 0 0 1 53.00 628.80 Tm (Competition) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 151.00 628.80 Tm (Id, name, short name, country code, type, gender, active.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 425.00 628.80 Tm (Top-level competition identity.) Tj ET
+0.970 0.980 0.985 rg 48.00 596.40 516.00 26.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 596.40 m 564.00 596.40 l S
+0.075 0.150 0.270 rg BT /F2 7.20 Tf 1 0 0 1 53.00 611.60 Tm (Season) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 151.00 611.60 Tm (CompetitionId, name, start/end dates, status.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 425.00 611.60 Tm (Competition cycle; bounds season) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 425.00 602.40 Tm (data.) Tj ET
+1.000 1.000 1.000 rg 48.00 570.00 516.00 26.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 570.00 m 564.00 570.00 l S
+0.075 0.150 0.270 rg BT /F2 7.20 Tf 1 0 0 1 53.00 585.20 Tm (Team) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 151.00 585.20 Tm (Canonical name, short name, country; identity independent of season.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 425.00 585.20 Tm (Club or national team; names can) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 425.00 576.00 Tm (vary.) Tj ET
+0.970 0.980 0.985 rg 48.00 543.60 516.00 26.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 543.60 m 564.00 543.60 l S
+0.075 0.150 0.270 rg BT /F2 7.20 Tf 1 0 0 1 53.00 558.80 Tm (Player) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 151.00 558.80 Tm (Display name; optional name parts/birth date/nationality as licensed.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 425.00 558.80 Tm (Person identity; avoid unnecessary) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 425.00 549.60 Tm (personal fields.) Tj ET
+1.000 1.000 1.000 rg 48.00 517.20 516.00 26.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 517.20 m 564.00 517.20 l S
+0.075 0.150 0.270 rg BT /F2 7.20 Tf 1 0 0 1 53.00 532.40 Tm (TeamSeason) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 151.00 532.40 Tm (TeamId, SeasonId, participation state. Unique pair.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 425.00 532.40 Tm (Team participates in a competition) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 425.00 523.20 Tm (season.) Tj ET
+0.970 0.980 0.985 rg 48.00 500.00 516.00 17.20 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 500.00 m 564.00 500.00 l S
+0.075 0.150 0.270 rg BT /F2 7.20 Tf 1 0 0 1 53.00 506.00 Tm (Match) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 151.00 506.00 Tm (SeasonId, home/away teams, kickoff UTC, status, round, optional score.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 425.00 506.00 Tm (Fixture/result; teams must differ.) Tj ET
+1.000 1.000 1.000 rg 48.00 473.60 516.00 26.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 473.60 m 564.00 473.60 l S
+0.075 0.150 0.270 rg BT /F2 7.20 Tf 1 0 0 1 53.00 488.80 Tm (ExternalIdentity) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 151.00 488.80 Tm (Source, entity type, external ID, canonical ID. Unique) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 151.00 479.60 Tm (source/type/external.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 425.00 488.80 Tm (Crosswalk across feeds.) Tj ET
+0.970 0.980 0.985 rg 48.00 456.40 516.00 17.20 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 456.40 m 564.00 456.40 l S
+0.075 0.150 0.270 rg BT /F2 7.20 Tf 1 0 0 1 53.00 462.40 Tm (ImportBatch/Record) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 151.00 462.40 Tm (Source, status, timestamps, counts, record validation.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.20 Tf 1 0 0 1 425.00 462.40 Tm (Ingestion audit and replay.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 434.20 Tm (Relationships) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 415.70 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 415.70 Tm (Competition 1-to-many Season. Season 1-to-many Match and TeamSeason. Team participates in many seasons and) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 403.90 Tm (matches.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 391.10 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 391.10 Tm (Player identity is independent of a club. Historical roster membership and transfers belong in a later roster) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 379.30 Tm (slice.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 366.50 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 366.50 Tm (Match stores two canonical participants and match-level facts. MatchEvent, Lineup, PlayerAppearance, and derived) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 354.70 Tm (metrics are future modules.) Tj ET
+0.930 0.960 0.970 rg 48.00 296.60 516.00 54.00 re f
+0.000 0.430 0.480 rg 48.00 296.60 4.00 54.00 re f
+0.075 0.150 0.270 rg BT /F2 9.40 Tf 1 0 0 1 61.00 333.20 Tm (Identity principle) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 319.40 Tm (Never merge two teams or players solely because display names match. Use source IDs and a) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 307.40 Tm (reviewed merge/alias process.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (05) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 11 0 R >>
+endobj
+13 0 obj
+<< /Length 6697 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (05 | POSTGRESQL DESIGN) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (Relational schema and data rules) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.075 0.150 0.270 rg 48.00 668.00 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 7.10 Tf 1 0 0 1 53.00 677.90 Tm (Table) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.10 Tf 1 0 0 1 145.00 677.90 Tm (Keys) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.10 Tf 1 0 0 1 311.00 677.90 Tm (Constraints / indexes) Tj ET
+1.000 1.000 1.000 rg 48.00 651.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 651.00 m 564.00 651.00 l S
+0.075 0.150 0.270 rg BT /F2 7.10 Tf 1 0 0 1 53.00 656.90 Tm (competition) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 145.00 656.90 Tm (PK id \(uuid\).) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 311.00 656.90 Tm (Country/type/active filters; names not globally unique.) Tj ET
+0.970 0.980 0.985 rg 48.00 634.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 634.00 m 564.00 634.00 l S
+0.075 0.150 0.270 rg BT /F2 7.10 Tf 1 0 0 1 53.00 639.90 Tm (season) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 145.00 639.90 Tm (PK id; FK competition_id.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 311.00 639.90 Tm (StartDate <= EndDate; unique competition + season key.) Tj ET
+1.000 1.000 1.000 rg 48.00 617.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 617.00 m 564.00 617.00 l S
+0.075 0.150 0.270 rg BT /F2 7.10 Tf 1 0 0 1 53.00 622.90 Tm (team) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 145.00 622.90 Tm (PK id.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 311.00 622.90 Tm (Normalized-name search index; external IDs in mapping table.) Tj ET
+0.970 0.980 0.985 rg 48.00 600.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 600.00 m 564.00 600.00 l S
+0.075 0.150 0.270 rg BT /F2 7.10 Tf 1 0 0 1 53.00 605.90 Tm (player) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 145.00 605.90 Tm (PK id.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 311.00 605.90 Tm (Normalized display-name search; optional attributes nullable.) Tj ET
+1.000 1.000 1.000 rg 48.00 583.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 583.00 m 564.00 583.00 l S
+0.075 0.150 0.270 rg BT /F2 7.10 Tf 1 0 0 1 53.00 588.90 Tm (team_season) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 145.00 588.90 Tm (FK team_id, season_id.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 311.00 588.90 Tm (Unique team + season; indexes in both directions.) Tj ET
+0.970 0.980 0.985 rg 48.00 557.00 516.00 26.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 557.00 m 564.00 557.00 l S
+0.075 0.150 0.270 rg BT /F2 7.10 Tf 1 0 0 1 53.00 571.90 Tm (match) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 145.00 571.90 Tm (FK season_id, home_team_id, away_team_id.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 311.00 571.90 Tm (Distinct teams; nonnegative scores; season/kickoff/id index; team/date) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 311.00 562.90 Tm (indexes.) Tj ET
+1.000 1.000 1.000 rg 48.00 540.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 540.00 m 564.00 540.00 l S
+0.075 0.150 0.270 rg BT /F2 7.10 Tf 1 0 0 1 53.00 545.90 Tm (external_identity) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 145.00 545.90 Tm (Canonical entity reference.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 311.00 545.90 Tm (Unique source + type + external ID; index canonical target.) Tj ET
+0.970 0.980 0.985 rg 48.00 523.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 523.00 m 564.00 523.00 l S
+0.075 0.150 0.270 rg BT /F2 7.10 Tf 1 0 0 1 53.00 528.90 Tm (import_batch) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 145.00 528.90 Tm (PK id.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 311.00 528.90 Tm (Source + started time index; constrained status values.) Tj ET
+1.000 1.000 1.000 rg 48.00 506.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 506.00 m 564.00 506.00 l S
+0.075 0.150 0.270 rg BT /F2 7.10 Tf 1 0 0 1 53.00 511.90 Tm (import_record) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 145.00 511.90 Tm (FK batch_id.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.10 Tf 1 0 0 1 311.00 511.90 Tm (Unique batch + type + external ID; validation-status index.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 483.80 Tm (Data conventions) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 465.30 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 465.30 Tm (Use UUID internal IDs and source-scoped external ID strings. Add created_at/updated_at consistently; store) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 453.50 Tm (instants in UTC.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 440.70 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 440.70 Tm (Use explicit codes for match/import statuses. Distinguish unknown from zero score or empty text.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 427.90 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 427.90 Tm (Retain raw payload in JSONB only if license permits; otherwise store minimal provenance, checksum, and validation) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 416.10 Tm (data.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 403.30 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 403.30 Tm (Use database constraints for expressible rules and application validation for cross-row rules such as exact) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 391.50 Tm (participants and season consistency.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 378.70 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 378.70 Tm (Keep schema migrations source-controlled; inspect generated SQL and test against clean and previous schemas.) Tj ET
+0.930 0.960 0.970 rg 48.00 320.60 516.00 54.00 re f
+0.900 0.550 0.180 rg 48.00 320.60 4.00 54.00 re f
+0.075 0.150 0.270 rg BT /F2 9.40 Tf 1 0 0 1 61.00 357.20 Tm (Query design) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 343.40 Tm (Use stable cursor pagination ordered by \(kickoff_utc, id\). Project response DTOs directly;) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 331.40 Tm (avoid unbounded eager loading and inspect query plans before adding indexes.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (06) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 13 0 R >>
+endobj
+15 0 obj
+<< /Length 7604 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (06 | CONTRACTS AND CLIENT INTEGRATION) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (HTTP API design) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 682.00 Tm (Expose versioned JSON resources with predictable filters, pagination, validation, and errors. Keep catalog reads) Tj ET
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 670.00 Tm (separate from privileged import operations; Angular consumes contracts rather than persistence entities.) Tj ET
+0.075 0.150 0.270 rg 48.00 640.00 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 7.00 Tf 1 0 0 1 53.00 650.00 Tm (Route) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.00 Tf 1 0 0 1 246.00 650.00 Tm (Purpose) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.00 Tf 1 0 0 1 419.00 650.00 Tm (Query / access) Tj ET
+1.000 1.000 1.000 rg 48.00 623.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 623.00 m 564.00 623.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 629.00 Tm (GET /api/v1/competitions) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 246.00 629.00 Tm (Browse competitions.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 419.00 629.00 Tm (country, type, active, cursor, pageSize.) Tj ET
+0.970 0.980 0.985 rg 48.00 606.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 606.00 m 564.00 606.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 612.00 Tm (GET /api/v1/competitions/{id}) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 246.00 612.00 Tm (Read competition.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 419.00 612.00 Tm (404 if absent; seasons link.) Tj ET
+1.000 1.000 1.000 rg 48.00 589.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 589.00 m 564.00 589.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 595.00 Tm (GET /api/v1/seasons) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 246.00 595.00 Tm (Browse seasons.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 419.00 595.00 Tm (competitionId, status, year/date range.) Tj ET
+0.970 0.980 0.985 rg 48.00 563.00 516.00 26.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 563.00 m 564.00 563.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 578.00 Tm (GET /api/v1/teams) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 246.00 578.00 Tm (Browse/search teams.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 419.00 578.00 Tm (seasonId, competitionId, country, q,) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 419.00 569.00 Tm (cursor.) Tj ET
+1.000 1.000 1.000 rg 48.00 537.00 516.00 26.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 537.00 m 564.00 537.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 552.00 Tm (GET /api/v1/players) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 246.00 552.00 Tm (Browse/search players.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 419.00 552.00 Tm (q; team/season filters after roster) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 419.00 543.00 Tm (module.) Tj ET
+0.970 0.980 0.985 rg 48.00 511.00 516.00 26.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 511.00 m 564.00 511.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 526.00 Tm (GET /api/v1/matches) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 246.00 526.00 Tm (Browse fixtures/results.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 419.00 526.00 Tm (seasonId, teamId, from/to, status,) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 419.00 517.00 Tm (cursor.) Tj ET
+1.000 1.000 1.000 rg 48.00 494.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 494.00 m 564.00 494.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 500.00 Tm (GET /api/v1/matches/{id}) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 246.00 500.00 Tm (Read match.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 419.00 500.00 Tm (Canonical teams, kickoff, status, score.) Tj ET
+0.970 0.980 0.985 rg 48.00 477.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 477.00 m 564.00 477.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 483.00 Tm (POST /api/v1/admin/import-batches) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 246.00 483.00 Tm (Create import.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 419.00 483.00 Tm (Admin/ingest role; idempotency key.) Tj ET
+1.000 1.000 1.000 rg 48.00 460.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 460.00 m 564.00 460.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 466.00 Tm (GET /api/v1/admin/import-batches/{id}) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 246.00 466.00 Tm (Inspect import.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 419.00 466.00 Tm (Admin/ingest role; counts/errors.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 437.80 Tm (Contract conventions) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 419.30 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 419.30 Tm (Use a conservative page-size default and hard maximum. Cursor ordering is deterministic and part of the contract.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 406.50 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 406.50 Tm (Return application/problem+json-style errors with stable code, detail, field errors, and correlation ID.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 393.70 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 393.70 Tm (Expected statuses: 200, 201, 202, 400, 401/403, 404, 409, 422, 429, 500. Document validation semantics.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 380.90 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 380.90 Tm (Publish OpenAPI; use explicit DTOs and contract tests so internal refactors cannot silently break the Angular app.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 362.60 Tm (Illustrative match payload) Tj ET
+0.970 0.980 0.985 rg 48.00 236.80 516.00 116.00 re f
+0.820 0.860 0.890 RG 0.60 w 48.00 236.80 516.00 116.00 re S
+0.130 0.170 0.220 rg BT /F1 7.80 Tf 1 0 0 1 60.00 337.00 Tm ({) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.80 Tf 1 0 0 1 60.00 324.00 Tm (  "id": "<match-id>",  "seasonId": "<season-id>",) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.80 Tf 1 0 0 1 60.00 311.00 Tm (  "kickoffUtc": "2026-12-01T19:00:00Z",) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.80 Tf 1 0 0 1 60.00 298.00 Tm (  "status": "scheduled",) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.80 Tf 1 0 0 1 60.00 285.00 Tm (  "home": { "id": "<team-id>", "name": "North City" },) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.80 Tf 1 0 0 1 60.00 272.00 Tm (  "away": { "id": "<team-id>", "name": "Rovers" },) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.80 Tf 1 0 0 1 60.00 259.00 Tm (  "score": null) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.80 Tf 1 0 0 1 60.00 246.00 Tm (}) Tj ET
+0.930 0.960 0.970 rg 48.00 170.80 516.00 54.00 re f
+0.000 0.430 0.480 rg 48.00 170.80 4.00 54.00 re f
+0.075 0.150 0.270 rg BT /F2 9.40 Tf 1 0 0 1 61.00 207.40 Tm (Authorization boundary) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 193.60 Tm (Read access may be public or authenticated by product policy. Import/admin routes always) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 181.60 Tm (require role-scoped access and audit logging.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (07) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 15 0 R >>
+endobj
+17 0 obj
+<< /Length 7346 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (07 | SOURCE ADAPTERS AND REPLAY) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (Ingestion and data-quality workflow) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 682.00 Tm (Implement ingestion as a repeatable pipeline with distinct source payload, validation, canonical mapping, and) Tj ET
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 670.00 Tm (upsert stages. Begin with one permitted source and a small historical slice.) Tj ET
+0.970 0.980 0.985 rg 48.00 577.00 77.00 70.00 re f
+0.820 0.860 0.890 RG 0.70 w 48.00 577.00 77.00 70.00 re S
+0.000 0.430 0.480 rg 48.00 577.00 4.00 70.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 58.00 631.90 Tm (Acquire) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 57.00 620.10 Tm (Rate limit;) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 57.00 611.10 Tm (terms) Tj ET
+0.900 0.550 0.180 RG 1.10 w 125.00 614.00 m 135.00 614.00 l S
+0.970 0.980 0.985 rg 135.00 577.00 77.00 70.00 re f
+0.820 0.860 0.890 RG 0.70 w 135.00 577.00 77.00 70.00 re S
+0.900 0.550 0.180 rg 135.00 577.00 4.00 70.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 145.00 631.90 Tm (Stage) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 144.00 620.10 Tm (Batch metadata) Tj ET
+0.900 0.550 0.180 RG 1.10 w 212.00 614.00 m 222.00 614.00 l S
+0.970 0.980 0.985 rg 222.00 577.00 77.00 70.00 re f
+0.820 0.860 0.890 RG 0.70 w 222.00 577.00 77.00 70.00 re S
+0.000 0.430 0.480 rg 222.00 577.00 4.00 70.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 232.00 631.90 Tm (Validate) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 231.00 620.10 Tm (IDs, dates,) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 231.00 611.10 Tm (links) Tj ET
+0.900 0.550 0.180 RG 1.10 w 299.00 614.00 m 309.00 614.00 l S
+0.970 0.980 0.985 rg 309.00 577.00 77.00 70.00 re f
+0.820 0.860 0.890 RG 0.70 w 309.00 577.00 77.00 70.00 re S
+0.900 0.550 0.180 rg 309.00 577.00 4.00 70.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 319.00 631.90 Tm (Map) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 318.00 620.10 Tm (External ->) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 318.00 611.10 Tm (canonical) Tj ET
+0.900 0.550 0.180 RG 1.10 w 386.00 614.00 m 396.00 614.00 l S
+0.970 0.980 0.985 rg 396.00 577.00 77.00 70.00 re f
+0.820 0.860 0.890 RG 0.70 w 396.00 577.00 77.00 70.00 re S
+0.000 0.430 0.480 rg 396.00 577.00 4.00 70.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 406.00 631.90 Tm (Upsert) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 405.00 620.10 Tm (Atomic chunks) Tj ET
+0.900 0.550 0.180 RG 1.10 w 473.00 614.00 m 483.00 614.00 l S
+0.970 0.980 0.985 rg 483.00 577.00 77.00 70.00 re f
+0.820 0.860 0.890 RG 0.70 w 483.00 577.00 77.00 70.00 re S
+0.900 0.550 0.180 rg 483.00 577.00 4.00 70.00 re f
+0.075 0.150 0.270 rg BT /F2 8.10 Tf 1 0 0 1 493.00 631.90 Tm (Report) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 492.00 620.10 Tm (Counts and) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.90 Tf 1 0 0 1 492.00 611.10 Tm (rejects) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 544.80 Tm (Batch processing rules) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 526.30 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 526.30 Tm (Each batch has ID, source, initiated-by, timestamps, status, and received/valid/rejected/created/updated counts.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 513.50 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 513.50 Tm (Upsert idempotently by source + entity type + external ID. Replay updates mapped records without duplicates.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 500.70 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 500.70 Tm (Validate required IDs, names, allowed codes, date ordering, season ownership, distinct match teams, and) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 488.90 Tm (score/status consistency.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 476.10 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 476.10 Tm (Use bounded chunks and transactions. Record failures so transient errors can retry without duplicating committed) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 464.30 Tm (rows.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 451.50 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 451.50 Tm (Use bounded exponential backoff with jitter; honor source rate limits. Permanent schema/data errors go to a reject) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 439.70 Tm (report.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 426.90 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 426.90 Tm (Retain raw payload only when terms allow. Keep source, record ID, import time, transformation version, and) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 415.10 Tm (permitted checksum.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 396.80 Tm (Failure handling) Tj ET
+0.075 0.150 0.270 rg 48.00 364.00 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 7.50 Tf 1 0 0 1 53.00 373.50 Tm (Failure) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.50 Tf 1 0 0 1 219.00 373.50 Tm (Handling) Tj ET
+1.000 1.000 1.000 rg 48.00 346.60 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 346.60 m 564.00 346.60 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 352.50 Tm (Transient network/5xx) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 219.00 352.50 Tm (Bounded retry; preserve checkpoint; mark batch retryable.) Tj ET
+0.970 0.980 0.985 rg 48.00 329.20 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 329.20 m 564.00 329.20 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 335.10 Tm (Invalid entity reference) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 219.00 335.10 Tm (Reject row with field/code; continue; summarize errors.) Tj ET
+1.000 1.000 1.000 rg 48.00 311.80 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 311.80 m 564.00 311.80 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 317.70 Tm (Duplicate source record) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 219.00 317.70 Tm (Resolve by unique identity key and documented source precedence.) Tj ET
+0.970 0.980 0.985 rg 48.00 294.40 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 294.40 m 564.00 294.40 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 300.30 Tm (Partial batch write) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 219.00 300.30 Tm (Commit logical chunks atomically; resume uncommitted rows.) Tj ET
+1.000 1.000 1.000 rg 48.00 277.00 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 277.00 m 564.00 277.00 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 282.90 Tm (Source schema drift) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 219.00 282.90 Tm (Fail adapter validation early; alert; update adapter and fixtures before replay.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (08) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 17 0 R >>
+endobj
+19 0 obj
+<< /Length 5933 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (08 | USER FLOWS AND FRONTEND) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (Angular application design) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 682.00 Tm (Build a focused internal catalog and analytics experience first. Keep the UI feature-oriented, accessible, and) Tj ET
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 670.00 Tm (resilient to empty or incomplete data. Verify the API client against OpenAPI.) Tj ET
+0.075 0.150 0.270 rg 48.00 640.00 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 7.40 Tf 1 0 0 1 53.00 649.60 Tm (Feature) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.40 Tf 1 0 0 1 158.00 649.60 Tm (Primary view) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.40 Tf 1 0 0 1 351.00 649.60 Tm (Behavior) Tj ET
+1.000 1.000 1.000 rg 48.00 622.50 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 622.50 m 564.00 622.50 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 628.60 Tm (Competition) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 158.00 628.60 Tm (Searchable list; country/type/active filters.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 351.00 628.60 Tm (Clear filters in URL; empty/error states.) Tj ET
+0.970 0.980 0.985 rg 48.00 605.00 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 605.00 m 564.00 605.00 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 611.10 Tm (Season) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 158.00 611.10 Tm (Competition seasons and dates.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 351.00 611.10 Tm (Links to teams and matches; data completeness.) Tj ET
+1.000 1.000 1.000 rg 48.00 587.50 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 587.50 m 564.00 587.50 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 593.60 Tm (Team) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 158.00 593.60 Tm (Directory and season participation.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 351.00 593.60 Tm (Canonical identity; handle duplicate display names.) Tj ET
+0.970 0.980 0.985 rg 48.00 570.00 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 570.00 m 564.00 570.00 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 576.10 Tm (Player) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 158.00 576.10 Tm (Search and identity detail.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 351.00 576.10 Tm (Show only supported/licensed attributes.) Tj ET
+1.000 1.000 1.000 rg 48.00 552.50 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 552.50 m 564.00 552.50 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 558.60 Tm (Match center) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 158.00 558.60 Tm (Fixtures/results by season/date/team.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 351.00 558.60 Tm (Stable sort; display local time, retain UTC source.) Tj ET
+0.970 0.980 0.985 rg 48.00 535.00 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 535.00 m 564.00 535.00 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 541.10 Tm (Import monitor) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 158.00 541.10 Tm (Batch status, counts, failures, duration.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 351.00 541.10 Tm (Admin-only; never expose secrets/raw restricted payload.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 512.80 Tm (Frontend structure) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 48.00 494.80 Tm (core/: API client, auth, interceptors, error handling, route guards.) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 48.00 483.60 Tm (shared/: accessible tables, filters, loading/empty/error components.) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 48.00 472.40 Tm (features/competitions, seasons, teams, players, matches, imports.) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 48.00 461.20 Tm (Each feature owns routes, page components, view models, and focused tests.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 440.00 Tm (Interaction requirements) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 421.50 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 421.50 Tm (Use server-side filtering/pagination for large lists; debounce search and cancel stale requests.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 408.70 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 408.70 Tm (Differentiate loading, no results, partial data, access denied, validation error, and unavailable service.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 395.90 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 395.90 Tm (Use semantic headings, keyboard-operable tables/filters, visible focus, descriptive labels, and sufficient) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 384.10 Tm (contrast.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 371.30 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 371.30 Tm (Keep API types outside presentation components; translate backend errors into safe actionable messages.) Tj ET
+0.930 0.960 0.970 rg 48.00 313.20 516.00 54.00 re f
+0.900 0.550 0.180 rg 48.00 313.20 4.00 54.00 re f
+0.075 0.150 0.270 rg BT /F2 9.40 Tf 1 0 0 1 61.00 349.80 Tm (Future seam) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 336.00 Tm (Add event timeline and shot-map views as separate features when MatchEvent is introduced; keep) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 324.00 Tm (visualization out of the initial match list.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (09) Tj ET
+endstream
+endobj
+20 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 19 0 R >>
+endobj
+21 0 obj
+<< /Length 5757 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (09 | TRUST BOUNDARIES) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (Security, privacy, and data licensing) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 682.00 Tm (Treat data rights and operational security as design constraints. Public availability does not automatically allow) Tj ET
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 670.00 Tm (redistribution, commercial use, or retention of raw records.) Tj ET
+0.075 0.150 0.270 rg 48.00 640.00 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 7.50 Tf 1 0 0 1 53.00 649.50 Tm (Control) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.50 Tf 1 0 0 1 179.00 649.50 Tm (Requirement) Tj ET
+1.000 1.000 1.000 rg 48.00 622.50 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 622.50 m 564.00 622.50 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 628.50 Tm (Identity / authorization) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 179.00 628.50 Tm (OIDC/JWT-ready boundary. Separate read and admin/import scopes.) Tj ET
+0.970 0.980 0.985 rg 48.00 595.50 516.00 27.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 595.50 m 564.00 595.50 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 611.00 Tm (Secrets) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 179.00 611.00 Tm (Inject DB/provider credentials from environment or secret store. Never commit tokens or production) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 179.00 601.50 Tm (connection strings.) Tj ET
+1.000 1.000 1.000 rg 48.00 568.50 516.00 27.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 568.50 m 564.00 568.50 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 584.00 Tm (Database) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 179.00 584.00 Tm (Least-privilege runtime role; separate migration role; TLS; rotate credentials; restrict network) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 179.00 574.50 Tm (access.) Tj ET
+0.970 0.980 0.985 rg 48.00 541.50 516.00 27.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 541.50 m 564.00 541.50 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 557.00 Tm (Input validation) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 179.00 557.00 Tm (Validate IDs, search text, sort fields, page size, file size/type, and import schema; parameterize) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 179.00 547.50 Tm (queries.) Tj ET
+1.000 1.000 1.000 rg 48.00 524.00 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 524.00 m 564.00 524.00 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 530.00 Tm (Audit) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 179.00 530.00 Tm (Record import initiator, source, batch ID, validation outcome, and privileged changes.) Tj ET
+0.970 0.980 0.985 rg 48.00 506.50 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 506.50 m 564.00 506.50 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 512.50 Tm (Data minimization) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 179.00 512.50 Tm (Store fields needed by product; keep optional personal attributes only when licensed and justified.) Tj ET
+1.000 1.000 1.000 rg 48.00 489.00 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 489.00 m 564.00 489.00 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 495.00 Tm (Abuse protection) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 179.00 495.00 Tm (Rate-limit public routes; restrict import concurrency; bound request/upload size and timeouts.) Tj ET
+0.970 0.980 0.985 rg 48.00 471.50 516.00 17.50 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 471.50 m 564.00 471.50 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 477.50 Tm (License compliance) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 179.00 477.50 Tm (Track source, terms link, attribution, allowed use, retention, and redistribution decisions.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 449.30 Tm (Threats to address) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 430.80 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 430.80 Tm (Unauthorized/destructive import: role checks, dry-run, batch audit, production approval policy, recovery plan.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 418.00 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 418.00 Tm (Cross-source identity collision: source-scoped IDs, explicit matching rules, human review for merges.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 405.20 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 405.20 Tm (Sensitive/restricted data in logs: structured IDs and statuses only; redact tokens and payload bodies by default.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 392.40 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 392.40 Tm (Malformed or poisoned feed: schema checks, staging/quarantine, source allowlist, batch quality thresholds.) Tj ET
+0.930 0.960 0.970 rg 48.00 334.30 516.00 54.00 re f
+0.640 0.220 0.180 rg 48.00 334.30 4.00 54.00 re f
+0.075 0.150 0.270 rg BT /F2 9.40 Tf 1 0 0 1 61.00 370.90 Tm (Non-negotiable) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 357.10 Tm (Use public or properly licensed data. Do not scrape proprietary Opta/Stats Perform feeds,) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 345.10 Tm (publish restricted payloads, or imply affiliation.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (10) Tj ET
+endstream
+endobj
+22 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 21 0 R >>
+endobj
+23 0 obj
+<< /Length 5161 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (10 | OPERATIONS) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (Reliability, performance, and observability) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 682.00 Tm (Set measurable starting targets in staging, then adjust them after collecting representative baselines. Targets) Tj ET
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 670.00 Tm (below are proposed objectives, not measured claims.) Tj ET
+0.075 0.150 0.270 rg 48.00 640.00 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 7.40 Tf 1 0 0 1 53.00 649.60 Tm (Concern) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.40 Tf 1 0 0 1 164.00 649.60 Tm (Initial design / proposed measure) Tj ET
+1.000 1.000 1.000 rg 48.00 622.40 516.00 17.60 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 622.40 m 564.00 622.40 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 628.60 Tm (API latency) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 164.00 628.60 Tm (Establish p95 target near 300 ms for indexed reads under documented staging load; profile before optimizing.) Tj ET
+0.970 0.980 0.985 rg 48.00 604.80 516.00 17.60 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 604.80 m 564.00 604.80 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 611.00 Tm (Availability) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 164.00 611.00 Tm (Liveness/readiness checks; graceful import failure; PostgreSQL remains authoritative.) Tj ET
+1.000 1.000 1.000 rg 48.00 587.20 516.00 17.60 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 587.20 m 564.00 587.20 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 593.40 Tm (Database load) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 164.00 593.40 Tm (Async I/O, bounded results, query projection, pool sizing, slow query review.) Tj ET
+0.970 0.980 0.985 rg 48.00 569.60 516.00 17.60 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 569.60 m 564.00 569.60 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 575.80 Tm (Ingestion recovery) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 164.00 575.80 Tm (Checkpointed batches, idempotent writes, bounded retries, permitted replay.) Tj ET
+1.000 1.000 1.000 rg 48.00 552.00 516.00 17.60 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 552.00 m 564.00 552.00 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 558.20 Tm (Observability) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 164.00 558.20 Tm (OpenTelemetry traces/metrics, structured logs, request/import correlation IDs.) Tj ET
+0.970 0.980 0.985 rg 48.00 534.40 516.00 17.60 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 534.40 m 564.00 534.40 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 540.60 Tm (Alerting) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 164.00 540.60 Tm (API 5xx/latency; DB connectivity/pool saturation; failed imports; rising rejects; quota/disk limits.) Tj ET
+1.000 1.000 1.000 rg 48.00 516.80 516.00 17.60 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 516.80 m 564.00 516.80 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 523.00 Tm (Backups) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 164.00 523.00 Tm (Managed backup/PITR where available; document retention and test restore to separate environment.) Tj ET
+0.970 0.980 0.985 rg 48.00 499.20 516.00 17.60 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 499.20 m 564.00 499.20 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 505.40 Tm (Cost) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 164.00 505.40 Tm (Local-first development; quotas/alerts; no always-on services until demand justifies them.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 477.00 Tm (Minimum dashboard signals) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 458.50 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 458.50 Tm (HTTP request count/status/latency percentiles; error rate; database connection/pool wait/query duration.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 445.70 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 445.70 Tm (Import batches by source/status, records per second, rejects, retries, and total duration.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 432.90 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 432.90 Tm (Frontend route/API errors without collecting personal information.) Tj ET
+0.930 0.960 0.970 rg 48.00 374.80 516.00 54.00 re f
+0.000 0.430 0.480 rg 48.00 374.80 4.00 54.00 re f
+0.075 0.150 0.270 rg BT /F2 9.40 Tf 1 0 0 1 61.00 411.40 Tm (Performance gate) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 397.60 Tm (Benchmark with a reproducible seed dataset and scenario. Record environment, data size, query) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 385.60 Tm (plan, and p50/p95 values.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (11) Tj ET
+endstream
+endobj
+24 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 23 0 R >>
+endobj
+25 0 obj
+<< /Length 5823 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (11 | VERIFICATION PLAN) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (Testing strategy and quality gates) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 682.00 Tm (Test the invariants and boundaries where failures are costly: canonical identity, source mapping, database) Tj ET
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 670.00 Tm (constraints, API contracts, and frontend error handling.) Tj ET
+0.075 0.150 0.270 rg 48.00 640.00 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 7.00 Tf 1 0 0 1 53.00 650.00 Tm (Layer) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.00 Tf 1 0 0 1 149.00 650.00 Tm (Verify) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.00 Tf 1 0 0 1 435.00 650.00 Tm (When) Tj ET
+1.000 1.000 1.000 rg 48.00 622.90 516.00 17.10 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 622.90 m 564.00 622.90 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 629.00 Tm (Domain unit) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 149.00 629.00 Tm (Date ranges, distinct teams, score/status rules, season relationships.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 435.00 629.00 Tm (Every PR; isolated.) Tj ET
+0.970 0.980 0.985 rg 48.00 605.80 516.00 17.10 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 605.80 m 564.00 605.80 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 611.90 Tm (Application unit) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 149.00 611.90 Tm (Use-case orchestration, validation, auth requirements, retry classification.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 435.00 611.90 Tm (Every PR; fake ports.) Tj ET
+1.000 1.000 1.000 rg 48.00 588.70 516.00 17.10 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 588.70 m 564.00 588.70 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 594.80 Tm (Persistence integration) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 149.00 594.80 Tm (EF mappings, constraints, migrations, cursor ordering.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 435.00 594.80 Tm (CI with PostgreSQL.) Tj ET
+0.970 0.980 0.985 rg 48.00 562.50 516.00 26.20 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 562.50 m 564.00 562.50 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 577.70 Tm (Ingestion contract) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 149.00 577.70 Tm (Fixtures, missing/extra fields, duplicate IDs, malformed dates, permitted) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 149.00 568.60 Tm (payload storage.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 435.00 577.70 Tm (Adapter changes.) Tj ET
+1.000 1.000 1.000 rg 48.00 545.40 516.00 17.10 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 545.40 m 564.00 545.40 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 551.50 Tm (API contract) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 149.00 551.50 Tm (OpenAPI, status codes, errors, pagination, auth boundaries.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 435.00 551.50 Tm (API changes.) Tj ET
+0.970 0.980 0.985 rg 48.00 528.30 516.00 17.10 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 528.30 m 564.00 528.30 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 534.40 Tm (Frontend component) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 149.00 534.40 Tm (Filters, loading/empty/error states, keyboard access.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 435.00 534.40 Tm (UI changes.) Tj ET
+1.000 1.000 1.000 rg 48.00 511.20 516.00 17.10 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 511.20 m 564.00 511.20 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 517.30 Tm (E2E smoke) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 149.00 517.30 Tm (Competition -> season -> match; admin dry-run import status.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 435.00 517.30 Tm (Staging candidate.) Tj ET
+0.970 0.980 0.985 rg 48.00 494.10 516.00 17.10 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 494.10 m 564.00 494.10 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 500.20 Tm (Performance) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 149.00 500.20 Tm (Representative list/query/import at defined load.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 435.00 500.20 Tm (Before scaling decisions.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 471.90 Tm (Build gates) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 453.40 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 453.40 Tm (Format/lint, compile, and tests pass; high severity security findings have documented disposition.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 440.60 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 440.60 Tm (Migrations are reviewed and tested from a clean database and previous release schema.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 427.80 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 427.80 Tm (Integration tests use PostgreSQL behavior, not only an in-memory provider.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 415.00 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 415.00 Tm (Fixtures are synthetic or licensed for testing; secrets and restricted datasets stay out of Git.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 402.20 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 402.20 Tm (Release candidate includes OpenAPI artifact, migration artifact, deployment notes, and recovery steps.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (12) Tj ET
+endstream
+endobj
+26 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 25 0 R >>
+endobj
+27 0 obj
+<< /Length 6094 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (12 | ENVIRONMENTS AND RELEASES) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (Deployment and delivery pipeline) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 682.00 Tm (Keep the first topology simple and reproducible: Angular static hosting, ASP.NET Core API container, separate) Tj ET
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 670.00 Tm (ingestion worker container, and managed PostgreSQL. If Neon is already configured, retain it as the hosted) Tj ET
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 658.00 Tm (PostgreSQL target pending connection/backup review.) Tj ET
+0.075 0.150 0.270 rg 48.00 628.00 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 7.50 Tf 1 0 0 1 53.00 637.50 Tm (Environment) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.50 Tf 1 0 0 1 133.00 637.50 Tm (Purpose) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.50 Tf 1 0 0 1 338.00 637.50 Tm (Data/access) Tj ET
+1.000 1.000 1.000 rg 48.00 610.60 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 610.60 m 564.00 610.60 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 616.50 Tm (Local) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 133.00 616.50 Tm (Compose or documented local services.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 338.00 616.50 Tm (Synthetic/licensed sample; local credentials.) Tj ET
+0.970 0.980 0.985 rg 48.00 593.20 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 593.20 m 564.00 593.20 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 599.10 Tm (Development) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 133.00 599.10 Tm (Shared integration.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 338.00 599.10 Tm (Separate DB/credentials; safe test imports.) Tj ET
+1.000 1.000 1.000 rg 48.00 575.80 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 575.80 m 564.00 575.80 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 581.70 Tm (Staging) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 133.00 581.70 Tm (Release validation.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 338.00 581.70 Tm (Sanitized/licensed data; migration/restore exercises.) Tj ET
+0.970 0.980 0.985 rg 48.00 549.00 516.00 26.80 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 549.00 m 564.00 549.00 l S
+0.075 0.150 0.270 rg BT /F2 7.50 Tf 1 0 0 1 53.00 564.30 Tm (Production) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 133.00 564.30 Tm (User-facing system.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 338.00 564.30 Tm (Restricted DB, secrets, backups, monitoring, controlled) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.50 Tf 1 0 0 1 338.00 554.90 Tm (imports.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 526.80 Tm (CI/CD sequence) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 508.30 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 508.30 Tm (Restore/build pinned solution; run format/lint checks.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 495.50 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 495.50 Tm (Run unit, PostgreSQL integration, API contract, and frontend tests.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 482.70 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 482.70 Tm (Build versioned API/worker/web artifacts; scan dependencies and images.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 469.90 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 469.90 Tm (Generate EF migration script/bundle; inspect and validate against staging.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 457.10 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 457.10 Tm (Deploy compatible app version; apply schema change in a controlled release step; verify health and smoke flows.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 444.30 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 444.30 Tm (Record artifact version, migration ID, release owner, outcome, and recovery instructions.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 426.00 Tm (Schema evolution) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 407.50 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 407.50 Tm (Use expand-migrate-contract for breaking changes: add compatible fields, deploy, backfill, switch code, remove old) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 395.70 Tm (fields later.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 382.90 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 382.90 Tm (Keep runtime and migration DB roles separate. Avoid migrations from every API replica at startup.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 370.10 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 370.10 Tm (For production, prefer reviewed scripts or a controlled migration bundle; official EF guidance says inspect and) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 358.30 Tm (test migrations before production.) Tj ET
+0.930 0.960 0.970 rg 48.00 288.20 516.00 66.00 re f
+0.900 0.550 0.180 rg 48.00 288.20 4.00 66.00 re f
+0.075 0.150 0.270 rg BT /F2 9.40 Tf 1 0 0 1 61.00 336.80 Tm (Runtime baseline) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 323.00 Tm (As of Nov 29, 2026, .NET 10 is LTS through Nov 2028. Consider .NET 10 with matching EF) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 311.00 Tm (Core/Npgsql provider major versions for this year-long build, unless the repository is already) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 299.00 Tm (on another supported baseline. Verify compatibility before pinning.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (13) Tj ET
+endstream
+endobj
+28 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 27 0 R >>
+endobj
+29 0 obj
+<< /Length 5371 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (13 | DELIVERY SEQUENCE) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (Phased implementation plan) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.075 0.150 0.270 rg 48.00 668.00 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 7.00 Tf 1 0 0 1 53.00 678.00 Tm (Phase) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.00 Tf 1 0 0 1 144.00 678.00 Tm (Increment) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.00 Tf 1 0 0 1 376.00 678.00 Tm (Exit criteria) Tj ET
+1.000 1.000 1.000 rg 48.00 651.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 651.00 m 564.00 651.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 657.00 Tm (0. Discovery) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 144.00 657.00 Tm (Map solution, frameworks, DB, CI, Angular, deploy, issues.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 376.00 657.00 Tm (No redundant rewrite; confirm schema and environment.) Tj ET
+0.970 0.980 0.985 rg 48.00 625.00 516.00 26.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 625.00 m 564.00 625.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 640.00 Tm (1. Domain/schema) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 144.00 640.00 Tm (Competition, Season, Team, Player, TeamSeason, Match, identity) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 144.00 631.00 Tm (map.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 376.00 640.00 Tm (Rules, migration, constraints, PostgreSQL tests, seed) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 376.00 631.00 Tm (demo.) Tj ET
+1.000 1.000 1.000 rg 48.00 599.00 516.00 26.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 599.00 m 564.00 599.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 614.00 Tm (2. Ingestion) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 144.00 614.00 Tm (One permitted source, batch, validation, mapping, idempotent) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 144.00 605.00 Tm (upsert.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 376.00 614.00 Tm (Replay has no duplicates; rejects reported; terms) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 376.00 605.00 Tm (recorded.) Tj ET
+0.970 0.980 0.985 rg 48.00 573.00 516.00 26.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 573.00 m 564.00 573.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 588.00 Tm (3. Read API) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 144.00 588.00 Tm (Catalog/match routes, filters, cursor pagination, errors,) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 144.00 579.00 Tm (OpenAPI.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 376.00 588.00 Tm (Contract tests; examples; query indexes checked.) Tj ET
+1.000 1.000 1.000 rg 48.00 556.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 556.00 m 564.00 556.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 562.00 Tm (4. Angular) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 144.00 562.00 Tm (Catalog and match browse/detail; accessible error states.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 376.00 562.00 Tm (Demo workflow uses API contracts only.) Tj ET
+0.970 0.980 0.985 rg 48.00 539.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 539.00 m 564.00 539.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 545.00 Tm (5. Hardening) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 144.00 545.00 Tm (Auth, telemetry, CI/CD, migration, backup/restore, baseline.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 376.00 545.00 Tm (Staging smoke; security checks; runbook; demo ready.) Tj ET
+1.000 1.000 1.000 rg 48.00 522.00 516.00 17.00 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 522.00 m 564.00 522.00 l S
+0.075 0.150 0.270 rg BT /F2 7.00 Tf 1 0 0 1 53.00 528.00 Tm (6. Extensions) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 144.00 528.00 Tm (Rosters, lineups, events, statistics, xG, AI tools.) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.00 Tf 1 0 0 1 376.00 528.00 Tm (Separate schema/API/evaluation gate per module.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 499.80 Tm (Critical path) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.80 Tf 1 0 0 1 48.00 481.20 Tm (Repository discovery -> identity decisions -> schema/migration -> repeatable import -> read API -> Angular) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.80 Tf 1 0 0 1 48.00 469.50 Tm (demonstration -> deployment hardening. The football AI assistant should consume documented read APIs after data and) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.80 Tf 1 0 0 1 48.00 457.80 Tm (access controls are reliable.) Tj ET
+0.930 0.960 0.970 rg 48.00 396.90 516.00 54.00 re f
+0.000 0.430 0.480 rg 48.00 396.90 4.00 54.00 re f
+0.075 0.150 0.270 rg BT /F2 9.40 Tf 1 0 0 1 61.00 433.50 Tm (First developer task) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 419.70 Tm (Inspect the current repository and confirm project boundaries before coding. Then select one) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 407.70 Tm (permitted source and create a small canonical import fixture.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (14) Tj ET
+endstream
+endobj
+30 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 29 0 R >>
+endobj
+31 0 obj
+<< /Length 4914 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (14 | GOVERNANCE) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (Risks, decisions, and open questions) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.075 0.150 0.270 rg 48.00 668.00 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 7.40 Tf 1 0 0 1 53.00 677.60 Tm (Risk / open decision) Tj ET
+1.000 1.000 1.000 rg BT /F2 7.40 Tf 1 0 0 1 204.00 677.60 Tm (Response / confirmation) Tj ET
+1.000 1.000 1.000 rg 48.00 650.60 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 650.60 m 564.00 650.60 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 656.60 Tm (Existing repo differs) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 204.00 656.60 Tm (Treat this as target design; inspect repo and adapt names/dependencies.) Tj ET
+0.970 0.980 0.985 rg 48.00 633.20 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 633.20 m 564.00 633.20 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 639.20 Tm (Source license limits retention) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 204.00 639.20 Tm (Choose source and terms before storing payloads or publishing outputs.) Tj ET
+1.000 1.000 1.000 rg 48.00 615.80 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 615.80 m 564.00 615.80 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 621.80 Tm (Identity duplicates) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 204.00 621.80 Tm (Define alias/merge workflow; never auto-merge on name alone.) Tj ET
+0.970 0.980 0.985 rg 48.00 598.40 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 598.40 m 564.00 598.40 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 604.40 Tm (Season/match semantics) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 204.00 604.40 Tm (Confirm season naming, timezone, postponed/cancelled statuses, neutral venue.) Tj ET
+1.000 1.000 1.000 rg 48.00 581.00 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 581.00 m 564.00 581.00 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 587.00 Tm (API audience) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 204.00 587.00 Tm (Decide public read vs authenticated read; protect admin/import routes either way.) Tj ET
+0.970 0.980 0.985 rg 48.00 563.60 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 563.60 m 564.00 563.60 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 569.60 Tm (Scale unknown) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 204.00 569.60 Tm (Measure initial data and latency; partition/cache only from evidence.) Tj ET
+1.000 1.000 1.000 rg 48.00 546.20 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 546.20 m 564.00 546.20 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 552.20 Tm (Roster history) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 204.00 552.20 Tm (Decide if player-team assignments enter Volume 1 or a later roster slice.) Tj ET
+0.970 0.980 0.985 rg 48.00 528.80 516.00 17.40 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 528.80 m 564.00 528.80 l S
+0.075 0.150 0.270 rg BT /F2 7.40 Tf 1 0 0 1 53.00 534.80 Tm (Hosting/provider) Tj ET
+0.130 0.170 0.220 rg BT /F1 7.40 Tf 1 0 0 1 204.00 534.80 Tm (Confirm Neon/hosting, backups/PITR, pooler mode, quotas and budget before deployment.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 506.60 Tm (Proposed architecture decisions) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 488.10 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 488.10 Tm (Modular monolith with Catalog, Matches, and Ingestion boundaries; API and worker are separate hosts.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 475.30 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 475.30 Tm (Normalized PostgreSQL for canonical entities; JSONB only for permitted raw staging or genuinely variable source) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 463.50 Tm (payloads.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 450.70 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 450.70 Tm (Source-scoped external IDs; stable internal IDs; no name-based identity assumptions.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 437.90 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 437.90 Tm (Versioned HTTP API with OpenAPI, explicit DTOs, and deterministic cursor pagination.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 425.10 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 425.10 Tm (Controlled reviewed migrations; no automatic production migration on app startup.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (15) Tj ET
+endstream
+endobj
+32 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 31 0 R >>
+endobj
+33 0 obj
+<< /Length 5408 >>
+stream
+1.000 1.000 1.000 rg 0.00 0.00 612.00 792.00 re f
+0.075 0.150 0.270 rg 0.00 783.00 612.00 9.00 re f
+0.000 0.430 0.480 rg BT /F2 7.60 Tf 1 0 0 1 48.00 750.40 Tm (15 | SOURCES) Tj ET
+0.075 0.150 0.270 rg BT /F2 21.00 Tf 1 0 0 1 48.00 721.00 Tm (References and implementation notes) Tj ET
+0.820 0.860 0.890 RG 0.70 w 48.00 710.00 m 564.00 710.00 l S
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 682.00 Tm (These primary sources support framework lifecycle, EF migration, and provider recommendations. Versions evolve;) Tj ET
+0.130 0.170 0.220 rg BT /F1 9.00 Tf 1 0 0 1 48.00 670.00 Tm (verify compatibility against the current repository and deployment target before implementation.) Tj ET
+0.075 0.150 0.270 rg 48.00 640.00 516.00 23.00 re f
+1.000 1.000 1.000 rg BT /F2 6.80 Tf 1 0 0 1 53.00 650.20 Tm (Reference) Tj ET
+1.000 1.000 1.000 rg BT /F2 6.80 Tf 1 0 0 1 168.00 650.20 Tm (URL / project note) Tj ET
+1.000 1.000 1.000 rg BT /F2 6.80 Tf 1 0 0 1 418.00 650.20 Tm (Supports) Tj ET
+1.000 1.000 1.000 rg 48.00 623.10 516.00 16.90 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 623.10 m 564.00 623.10 l S
+0.075 0.150 0.270 rg BT /F2 6.80 Tf 1 0 0 1 53.00 629.20 Tm (.NET release/support) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 168.00 629.20 Tm (https://learn.microsoft.com/en-us/dotnet/core/releases-and-support) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 418.00 629.20 Tm (Supported versions and LTS/STS lifecycle.) Tj ET
+0.970 0.980 0.985 rg 48.00 597.30 516.00 25.80 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 597.30 m 564.00 597.30 l S
+0.075 0.150 0.270 rg BT /F2 6.80 Tf 1 0 0 1 53.00 612.30 Tm (EF Core migration deployment) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 168.00 612.30 Tm (https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 418.00 612.30 Tm (Inspect/test migrations; deployment) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 418.00 603.40 Tm (approaches.) Tj ET
+1.000 1.000 1.000 rg 48.00 580.40 516.00 16.90 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 580.40 m 564.00 580.40 l S
+0.075 0.150 0.270 rg BT /F2 6.80 Tf 1 0 0 1 53.00 586.50 Tm (Npgsql EF Core provider) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 168.00 586.50 Tm (https://www.npgsql.org/efcore/) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 418.00 586.50 Tm (PostgreSQL provider setup/configuration.) Tj ET
+0.970 0.980 0.985 rg 48.00 563.50 516.00 16.90 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 563.50 m 564.00 563.50 l S
+0.075 0.150 0.270 rg BT /F2 6.80 Tf 1 0 0 1 53.00 569.60 Tm (Npgsql provider 10 release) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 168.00 569.60 Tm (https://www.npgsql.org/efcore/release-notes/10.0.html) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 418.00 569.60 Tm (Provider 10 and EF Core 10 changes.) Tj ET
+1.000 1.000 1.000 rg 48.00 537.70 516.00 25.80 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 537.70 m 564.00 537.70 l S
+0.075 0.150 0.270 rg BT /F2 6.80 Tf 1 0 0 1 53.00 552.70 Tm (12-month roadmap) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 168.00 552.70 Tm (Stats Perform and Opta Career Roadmap provided in this project.) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 418.00 552.70 Tm (.NET solution, PostgreSQL, Angular,) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 418.00 543.80 Tm (ingestion, portfolio standards.) Tj ET
+0.970 0.980 0.985 rg 48.00 511.90 516.00 25.80 re f
+0.820 0.860 0.890 RG 0.40 w 48.00 511.90 m 564.00 511.90 l S
+0.075 0.150 0.270 rg BT /F2 6.80 Tf 1 0 0 1 53.00 526.90 Tm (Volume 1 context) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 168.00 526.90 Tm (Project background supplied for this design.) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 418.00 526.90 Tm (Initial teams, players, competitions,) Tj ET
+0.130 0.170 0.220 rg BT /F1 6.80 Tf 1 0 0 1 418.00 518.00 Tm (seasons, matches foundation.) Tj ET
+0.075 0.150 0.270 rg BT /F2 12.20 Tf 1 0 0 1 48.00 489.70 Tm (How to use this plan) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 471.20 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 471.20 Tm (Compare Phase 0 findings with this target design and change only decisions affected by the current repository.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 458.40 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 458.40 Tm (Turn each phase into small issues with definition of done, test evidence, and data-source dependencies.) Tj ET
+0.000 0.430 0.480 rg BT /F2 8.70 Tf 1 0 0 1 52.00 445.60 Tm (-) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.70 Tf 1 0 0 1 66.00 445.60 Tm (Record material changes as short ADRs: context, decision, alternatives, consequences, and date.) Tj ET
+0.930 0.960 0.970 rg 48.00 387.50 516.00 54.00 re f
+0.900 0.550 0.180 rg 48.00 387.50 4.00 54.00 re f
+0.075 0.150 0.270 rg BT /F2 9.40 Tf 1 0 0 1 61.00 424.10 Tm (Status) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 410.30 Tm (This is a target software design blueprint, not a repository audit. Assumptions and open) Tj ET
+0.130 0.170 0.220 rg BT /F1 8.20 Tf 1 0 0 1 61.00 398.30 Tm (decisions are labeled for validation before production use.) Tj ET
+0.820 0.860 0.890 RG 0.60 w 48.00 38.00 m 564.00 38.00 l S
+0.380 0.430 0.500 rg BT /F2 7.00 Tf 1 0 0 1 48.00 21.00 Tm (FORMATIONFOOTBALLPLATFORM | SOFTWARE DESIGN PLAN) Tj ET
+0.380 0.430 0.500 rg BT /F2 7.50 Tf 1 0 0 1 548.00 20.50 Tm (16) Tj ET
+endstream
+endobj
+34 0 obj
+<< /Type /Page /Parent 35 /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 33 0 R >>
+endobj
+35 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R 20 0 R 22 0 R 24 0 R 26 0 R 28 0 R 30 0 R 32 0 R 34 0 R] /Count 16 >>
+endobj
+36 0 obj
+<< /Type /Catalog /Pages 35 0 R >>
+endobj
+37 0 obj
+<< /Title (FormationFootballPlatform Software Design Plan) /Subject (Implementation-ready Volume 1 architecture blueprint) /Creator (OpenAI) >>
+endobj
+xref
+0 38
+0000000000 65535 f 
+0000000015 00000 n 
+0000000112 00000 n 
+0000000214 00000 n 
+0000004018 00000 n 
+0000004151 00000 n 
+0000009716 00000 n 
+0000009849 00000 n 
+0000016466 00000 n 
+0000016599 00000 n 
+0000022677 00000 n 
+0000022811 00000 n 
+0000029371 00000 n 
+0000029506 00000 n 
+0000036256 00000 n 
+0000036391 00000 n 
+0000044048 00000 n 
+0000044183 00000 n 
+0000051582 00000 n 
+0000051717 00000 n 
+0000057703 00000 n 
+0000057838 00000 n 
+0000063648 00000 n 
+0000063783 00000 n 
+0000068997 00000 n 
+0000069132 00000 n 
+0000075008 00000 n 
+0000075143 00000 n 
+0000081290 00000 n 
+0000081425 00000 n 
+0000086849 00000 n 
+0000086984 00000 n 
+0000091951 00000 n 
+0000092086 00000 n 
+0000097547 00000 n 
+0000097682 00000 n 
+0000097844 00000 n 
+0000097895 00000 n 
+trailer
+<< /Size 38 /Root 36 0 R /Info 37 0 R >>
+startxref
+98055
+%%EOF
