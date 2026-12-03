@@ -6,15 +6,15 @@ The [software design plan](./FormationFootballPlatform_Software_Design_Plan.pdf)
 
 **Status:** Technical discovery is documented; product and operational decisions remain open. The implemented slice uses .NET 10, EF Core/Npgsql, PostgreSQL, and Angular. The intended live data source and its rights, read audience, hosting, and production access policy still require agreement.
 
-**Work:** Confirm user journeys, scope, data license and redistribution rights, season/status semantics, identity and merge policy, hosting/budget, backup requirements, and public versus authenticated reads. Record material decisions before bringing in real data.
+**Work:** Confirm user journeys, scope, data license and redistribution rights, season naming and timezone conventions, neutral-venue behavior, identity and merge policy, hosting/budget, backup requirements, and public versus authenticated reads. Record material decisions before bringing in real data.
 
 **Exit:** Agreed MVP acceptance criteria, source terms, ownership and prioritized backlog; development and staging environments identified.
 
 ## Phase 1 — canonical foundation
 
-**Status:** Partial: canonical player and team-season entities, source identity crosswalk, normalized-name indexes, audit timestamps, and an additive migration are implemented. PostgreSQL integration tests passed against a disposable database for migrations, selected constraints and seed replay.
+**Status:** Partial: canonical player and team-season entities, source identity crosswalk, normalized-name indexes, audit timestamps, an additive migration, application-boundary identity/participation validation, and the selected season/match status rules are implemented. All four PostgreSQL integration tests passed against an isolated, temporary PostgreSQL 17 database, covering migration from empty and prior schemas, constraints, seed replay, and validation rules.
 
-**Work:** Run and extend PostgreSQL integration coverage; validate generic source-identity targets and cross-row team/season consistency at the application boundary; confirm status semantics; review migration SQL and use an explicit migration release process.
+**Work:** Continue reviewing generated migration SQL and applying schema changes through an explicit migration release process.
 
 **Exit:** All Volume 1 entities and rules implemented; PostgreSQL integration tests verify constraints and migrations on clean and previous schemas; seed supports a complete competition-to-match demonstration.
 
@@ -28,7 +28,7 @@ The [software design plan](./FormationFootballPlatform_Software_Design_Plan.pdf)
 
 ## Phase 3 — read API
 
-**Status:** Partial: competition, season and match list endpoints exist.
+**Status:** Partial: competition, season and match list endpoints exist; the season list returns and filters by the agreed season status.
 
 **Work:** Add all documented catalog, player, team and match detail routes, filters and stable cursor pagination; eliminate the current 100-record catalog truncation; publish complete versioned OpenAPI with explicit DTOs and consistent problem details, validation and correlation IDs. Test indexed query plans and access policy.
 

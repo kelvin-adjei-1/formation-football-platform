@@ -1,4 +1,5 @@
 using FormationFootball.Application;
+using FormationFootball.Domain;
 using FormationFootball.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,8 +24,12 @@ if (app.Environment.IsDevelopment())
 
 app.MapGet("/api/v1/competitions", async (IFootballQueries queries, CancellationToken ct) =>
     Results.Ok(await queries.Competitions(ct)));
-app.MapGet("/api/v1/seasons", async (Guid? competitionId, IFootballQueries queries, CancellationToken ct) =>
-    Results.Ok(await queries.Seasons(competitionId, ct)));
+app.MapGet("/api/v1/seasons", async (Guid? competitionId, string? status, IFootballQueries queries, CancellationToken ct) =>
+{
+    if (status is not null && !SeasonRules.IsValidStatus(status))
+        return Results.Problem(statusCode: 400, title: "Invalid season status", detail: "status must be upcoming, active, or completed.");
+    return Results.Ok(await queries.Seasons(competitionId, status, ct));
+});
 app.MapGet("/api/v1/matches", async (Guid? seasonId, string? cursor, int? pageSize, IFootballQueries queries, CancellationToken ct) =>
 {
     var size = pageSize ?? 20;

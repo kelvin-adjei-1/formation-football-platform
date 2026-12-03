@@ -173,7 +173,7 @@ namespace FormationFootball.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("ck_match_distinct_teams", "\"HomeTeamId\" <> \"AwayTeamId\"");
 
-                            t.HasCheckConstraint("ck_match_score", "(\"Status\" = 'scheduled' AND \"HomeScore\" IS NULL AND \"AwayScore\" IS NULL) OR (\"Status\" = 'finished' AND \"HomeScore\" IS NOT NULL AND \"AwayScore\" IS NOT NULL AND \"HomeScore\" >= 0 AND \"AwayScore\" >= 0)");
+                            t.HasCheckConstraint("ck_match_score", "(\"Status\" IN ('scheduled', 'postponed', 'cancelled') AND \"HomeScore\" IS NULL AND \"AwayScore\" IS NULL) OR (\"Status\" = 'finished' AND \"HomeScore\" IS NOT NULL AND \"AwayScore\" IS NOT NULL AND \"HomeScore\" >= 0 AND \"AwayScore\" >= 0)");
                         });
                 });
 
@@ -271,6 +271,8 @@ namespace FormationFootball.Infrastructure.Migrations
                     b.ToTable("Seasons", t =>
                         {
                             t.HasCheckConstraint("ck_season_dates", "\"StartDate\" <= \"EndDate\"");
+
+                            t.HasCheckConstraint("ck_season_status", "\"Status\" IN ('upcoming', 'active', 'completed')");
                         });
                 });
 
