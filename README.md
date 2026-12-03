@@ -4,9 +4,9 @@ Local-first football data foundation based on [the software design plan](./Forma
 
 ## What is implemented
 
-This is the first **vertical-slice MVP**, not all of Volume 1: synthetic competition, season, team, player, participation, source-identity and fixture records; a PostgreSQL schema and migrations; a repeatable demo-data loader; read-only ASP.NET Core endpoints; and an Angular fixture browser with season filtering and match pagination. No external football data is included. Times are stored in UTC and shown in the browser's local time.
+This is the first **vertical-slice MVP**, not all of Volume 1: synthetic competition, season, team, player, participation, source-identity and fixture records; a PostgreSQL schema and migrations; a repeatable demo-data loader; read-only ASP.NET Core endpoints; and an Angular fixture browser with competition/season filtering and cursor pagination for catalogs and matches. No external football data is included. Times are stored in UTC and shown in the browser's local time.
 
-The loader only inserts fixed synthetic records if missing. It is not a general import pipeline, does not update existing records, and must not be used concurrently. `FootballDbContext` validates external identity targets and match/team-season participation when saving through the application; these polymorphic cross-row checks are not database constraints and do not protect writes that bypass the application. The catalog endpoints currently return at most 100 records; only matches support cursor pagination. Player and team-season read APIs, admin/import APIs, authentication, deployment hardening and the rest of the design are not yet implemented. Do not expose this prototype publicly or use it for production data.
+The loader only inserts fixed synthetic records if missing. It is not a general import pipeline, does not update existing records, and must not be used concurrently. `FootballDbContext` validates external identity targets and match/team-season participation when saving through the application; these polymorphic cross-row checks are not database constraints and do not protect writes that bypass the application. Competition, season and match lists use cursor pagination; player and team-season read APIs, admin/import APIs, authentication, deployment hardening and the rest of the design are not yet implemented. Do not expose this prototype publicly or use it for production data.
 
 See [architecture](./ARCHITECTURE.md) for the implemented system structure and [phase plans](./PHASES.md) for remaining work and release gates.
 
@@ -56,11 +56,15 @@ See [architecture](./ARCHITECTURE.md) for the implemented system structure and [
 
 ## API
 
-- `GET /api/v1/competitions`: first 100 competitions, ordered by name and ID.
-- `GET /api/v1/seasons?competitionId=<uuid>&status=active`: first 100 seasons, optionally filtered by competition and status (`upcoming`, `active`, or `completed`). The response includes each season's status.
-- `GET /api/v1/matches?seasonId=<uuid>&pageSize=20&cursor=<cursor>`: fixtures ordered by UTC kickoff then ID. Page size is 1–100; use `nextCursor` from the preceding response, URL-encoded. A null cursor means the last page.
+- `GET /api/v1/competitions?country=GB&type=league&active=true&pageSize=100&cursor=<cursor>`: competitions optionally filtered by exact country code, type and active flag, ordered by name and ID. Results include `type` and `isActive`.
+- `GET /api/v1/competitions/<uuid>`: one competition with a `seasonsUrl` link; a missing competition returns HTTP 404 problem details.
+- `GET /api/v1/seasons?competitionId=<uuid>&status=active&pageSize=100&cursor=<cursor>`: seasons optionally filtered by competition and status (`upcoming`, `active`, or `completed`), ordered by descending start date and ID. The response includes each season's status.
+- `GET /api/v1/teams?seasonId=<uuid>&competitionId=<uuid>&country=GB&q=city&pageSize=20&cursor=<cursor>`: teams optionally filtered by season participation, competition participation, exact country code, and case-insensitive name substring; ordered by name and ID. Search text is trimmed. Results include name, short name and country code.
+- `GET /api/v1/players?q=alex&pageSize=20&cursor=<cursor>`: players optionally filtered by a trimmed, case-insensitive display-name substring; ordered by display name and ID. Results include display name, first/last name, birth date and nationality code. Roster-based filters are not available until that relationship is implemented.
+- `GET /api/v1/matches?seasonId=<uuid>&teamId=<uuid>&status=finished&from=<timestamp>&to=<timestamp>&pageSize=20&cursor=<cursor>`: fixtures optionally filtered by season, either participating team, status (`scheduled`, `postponed`, `cancelled`, or `finished`), and kickoff time. `from` is inclusive and `to` is exclusive; timestamps must be ISO 8601 with an explicit UTC offset and are normalized to UTC. Ordered by UTC kickoff then ID. Page size is 1–100; repeat filters when using `nextCursor`. A null cursor means the last page.
+- `GET /api/v1/matches/<uuid>`: one match with canonical home/away teams and optional score; a missing match returns HTTP 404 problem details.
 
-Invalid season statuses, match page sizes, and malformed cursors return HTTP 400 problem details. Data is read-only; there are no admin endpoints. These preliminary contracts are not yet the full design-plan API.
+All list endpoints return `{ "items": [...], "nextCursor": "..." }`; `pageSize` defaults to 20 and must be 1–100. Pass `nextCursor` to retrieve the following page; a null cursor means the last page. Invalid season or match statuses, team IDs, date ranges, active values, page sizes, and malformed or wrong-endpoint cursors return HTTP 400 problem details. Competition country and type filters and team country filters use exact matches. Team and player search filters use trimmed, case-insensitive name substrings. Data is read-only; there are no admin endpoints. These preliminary contracts are not yet the full design-plan API.
 
 The current match statuses are `scheduled`, `postponed`, `cancelled`, and `finished`; only finished matches carry nonnegative scores. Season statuses are `upcoming`, `active`, and `completed`, with `active` as the default.
 

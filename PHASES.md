@@ -12,7 +12,7 @@ The [software design plan](./FormationFootballPlatform_Software_Design_Plan.pdf)
 
 ## Phase 1 — canonical foundation
 
-**Status:** Partial: canonical player and team-season entities, source identity crosswalk, normalized-name indexes, audit timestamps, an additive migration, application-boundary identity/participation validation, and the selected season/match status rules are implemented. All four PostgreSQL integration tests passed against an isolated, temporary PostgreSQL 17 database, covering migration from empty and prior schemas, constraints, seed replay, and validation rules.
+**Status:** Partial: canonical player and team-season entities, source identity crosswalk, normalized-name indexes, audit timestamps, an additive migration, application-boundary identity/participation validation, and the selected season/match status rules are implemented. PostgreSQL integration tests cover migration from empty and prior schemas, constraints, seed replay, validation rules, and cursor ordering.
 
 **Work:** Continue reviewing generated migration SQL and applying schema changes through an explicit migration release process.
 
@@ -28,17 +28,17 @@ The [software design plan](./FormationFootballPlatform_Software_Design_Plan.pdf)
 
 ## Phase 3 — read API
 
-**Status:** Partial: competition, season and match list endpoints exist; the season list returns and filters by the agreed season status.
+**Status:** Partial: competition, season, team, player and match list endpoints support stable cursor pagination; competitions filter by country, type and active flag, and competition details link to seasons; seasons filter by competition and status; teams filter by season, competition, country and name; players filter by display-name search; matches filter by season, team, status, and a half-open UTC kickoff range; match detail reads include canonical teams and score. PostgreSQL cursor/filter/detail tests pass; player/team details and complete OpenAPI work remain outstanding.
 
-**Work:** Add all documented catalog, player, team and match detail routes, filters and stable cursor pagination; eliminate the current 100-record catalog truncation; publish complete versioned OpenAPI with explicit DTOs and consistent problem details, validation and correlation IDs. Test indexed query plans and access policy.
+**Work:** Add remaining documented catalog, player, team and match detail routes and filters; publish complete versioned OpenAPI with explicit DTOs and consistent problem details, validation and correlation IDs. Test indexed query plans and access policy.
 
 **Exit:** Contract and PostgreSQL-backed pagination/filter tests pass, including tied sort keys, invalid input and missing resources. API behavior and examples match the published contract.
 
 ## Phase 4 — Angular experience
 
-**Status:** Partial: fixture browser, competition/season selectors, loading, empty and error states exist.
+**Status:** Partial: fixture browser, competition/season selectors, loading, empty and error states, and on-demand pagination for competitions/seasons exist.
 
-**Work:** Add catalog/detail pages, player search and match detail; connect all filters and pagination to API contracts, preserve filters in URLs, debounce and cancel searches, and create an authorized import monitor after Phase 2 and Phase 5 access controls exist.
+**Work:** Add catalog/detail pages, player search and match detail; preserve filters in URLs, debounce and cancel searches, and create an authorized import monitor after Phase 2 and Phase 5 access controls exist.
 
 **Exit:** Users can navigate competition → season → match and browse teams/players, including empty, error and keyboard-only paths. Component tests and a browser smoke test pass at mobile and desktop sizes.
 
