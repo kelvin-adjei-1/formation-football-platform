@@ -8,7 +8,7 @@ This is the first **vertical-slice MVP**, not all of Volume 1: synthetic competi
 
 The loader only inserts fixed synthetic records if missing. It is not a general import pipeline, does not update existing records, and must not be used concurrently. Source identities use generic canonical IDs, so referential validation belongs to the future ingestion resolver and is not yet enforced. The catalog endpoints currently return at most 100 records; only matches support cursor pagination. Player and team-season read APIs, admin/import APIs, authentication, deployment hardening and the rest of the design are not yet implemented. Do not expose this prototype publicly or use it for production data.
 
-See [phase plans](./PHASES.md) for the remaining work and release gates.
+See [architecture](./ARCHITECTURE.md) for the implemented system structure and [phase plans](./PHASES.md) for remaining work and release gates.
 
 ## Prerequisites
 

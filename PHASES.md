@@ -1,12 +1,12 @@
 # Development phase plans
 
-The [design plan](./FormationFootballPlatform_Software_Design_Plan.pdf) remains the architectural source of truth. This roadmap breaks its sequence into deliverable increments; estimates and dates require product and team input. Every phase ends with reviewed changes, documented decisions, tests and a demonstrable outcome. A later phase does not imply the previous one is complete merely because a prototype exists.
+The [software design plan](./FormationFootballPlatform_Software_Design_Plan.pdf) remains the target-state source of truth; [ARCHITECTURE.md](./ARCHITECTURE.md) records what is implemented today. This roadmap breaks the design sequence into deliverable increments; estimates and dates require product and team input. Every phase ends with reviewed changes, documented decisions, tests, and a demonstrable outcome. A later phase does not imply the previous one is complete merely because a prototype exists.
 
 ## Phase 0 — discovery and decisions
 
-**Status:** Initial discovery complete: this project directory contained only the design PDF. The current slice uses .NET 10, EF Core/Npgsql, PostgreSQL and Angular. The intended source, read audience, hosting and production policy are not yet decided.
+**Status:** Technical discovery is documented; product and operational decisions remain open. The implemented slice uses .NET 10, EF Core/Npgsql, PostgreSQL, and Angular. The intended live data source and its rights, read audience, hosting, and production access policy still require agreement.
 
-**Work:** Confirm user journeys, scope, data license and redistribution rights, season/status semantics, identity and merge policy, hosting/budget, backup requirements and public versus authenticated reads. Record material decisions before bringing in real data.
+**Work:** Confirm user journeys, scope, data license and redistribution rights, season/status semantics, identity and merge policy, hosting/budget, backup requirements, and public versus authenticated reads. Record material decisions before bringing in real data.
 
 **Exit:** Agreed MVP acceptance criteria, source terms, ownership and prioritized backlog; development and staging environments identified.
 
