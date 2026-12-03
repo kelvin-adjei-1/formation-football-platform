@@ -4,7 +4,7 @@ import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 
 interface Competition { id: string; name: string; countryCode: string }
-interface Season { id: string; competitionId: string; name: string; startDate: string; endDate: string }
+interface Season { id: string; competitionId: string; name: string; status: string; startDate: string; endDate: string }
 interface Team { id: string; name: string }
 interface Match {
   id: string; seasonId: string; kickoffUtc: string; status: string;

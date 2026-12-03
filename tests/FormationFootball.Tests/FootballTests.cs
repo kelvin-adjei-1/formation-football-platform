@@ -15,8 +15,22 @@ public class FootballTests
         Assert.False(MatchRules.IsValid(home, away, "scheduled", 0, 0));
         Assert.False(MatchRules.IsValid(home, away, "finished", 1, null));
         Assert.False(MatchRules.IsValid(home, away, "finished", -1, 0));
+        Assert.False(MatchRules.IsValid(home, away, "postponed", 1, 0));
+        Assert.False(MatchRules.IsValid(home, away, "cancelled", 0, 0));
+        Assert.False(MatchRules.IsValid(home, away, "unknown", null, null));
         Assert.True(MatchRules.IsValid(home, away, "finished", 1, 0));
         Assert.True(MatchRules.IsValid(home, away, "scheduled", null, null));
+        Assert.True(MatchRules.IsValid(home, away, "postponed", null, null));
+        Assert.True(MatchRules.IsValid(home, away, "cancelled", null, null));
+    }
+
+    [Fact]
+    public void SeasonRulesAcceptOnlyDefinedStatuses()
+    {
+        Assert.True(SeasonRules.IsValidStatus("upcoming"));
+        Assert.True(SeasonRules.IsValidStatus("active"));
+        Assert.True(SeasonRules.IsValidStatus("completed"));
+        Assert.False(SeasonRules.IsValidStatus("cancelled"));
     }
 
     [Fact]

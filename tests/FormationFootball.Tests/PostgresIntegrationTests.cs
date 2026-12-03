@@ -63,6 +63,16 @@ public sealed class PostgresIntegrationTests
         });
         await db.SaveChangesAsync();
 
+        season.Status = SeasonStatus.Upcoming;
+        await db.SaveChangesAsync();
+        season.Status = SeasonStatus.Completed;
+        await db.SaveChangesAsync();
+        var completedSeasons = await new FootballQueries(db)
+            .Seasons(competition.Id, SeasonStatus.Completed, CancellationToken.None);
+        Assert.Equal(season.Id, Assert.Single(completedSeasons).Id);
+        Assert.Empty(await new FootballQueries(db)
+            .Seasons(competition.Id, SeasonStatus.Active, CancellationToken.None));
+
         Assert.Equal("home", home.NormalizedName);
         var created = home.CreatedAtUtc;
         home.Name = "New Home";
@@ -80,9 +90,122 @@ public sealed class PostgresIntegrationTests
         await AssertPostgresError(PostgresErrorCodes.CheckViolation, () => db.Database.ExecuteSqlInterpolatedAsync(
             $"INSERT INTO \"Seasons\" (\"Id\", \"CompetitionId\", \"Name\", \"StartDate\", \"EndDate\") VALUES ({Guid.NewGuid()}, {competition.Id}, {"Invalid"}, {new DateOnly(2026, 12, 31)}, {new DateOnly(2026, 1, 1)})"));
         await AssertPostgresError(PostgresErrorCodes.CheckViolation, () => db.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO \"Seasons\" (\"Id\", \"CompetitionId\", \"Name\", \"StartDate\", \"EndDate\", \"Status\") VALUES ({Guid.NewGuid()}, {competition.Id}, {"Invalid Status"}, {new DateOnly(2026, 1, 1)}, {new DateOnly(2026, 12, 31)}, {"cancelled"})"));
+        await AssertPostgresError(PostgresErrorCodes.CheckViolation, () => db.Database.ExecuteSqlInterpolatedAsync(
             $"INSERT INTO \"Matches\" (\"Id\", \"SeasonId\", \"HomeTeamId\", \"AwayTeamId\", \"KickoffUtc\", \"Status\") VALUES ({Guid.NewGuid()}, {season.Id}, {home.Id}, {home.Id}, {DateTime.UtcNow}, {"scheduled"})"));
         await AssertPostgresError(PostgresErrorCodes.CheckViolation, () => db.Database.ExecuteSqlInterpolatedAsync(
             $"INSERT INTO \"Matches\" (\"Id\", \"SeasonId\", \"HomeTeamId\", \"AwayTeamId\", \"KickoffUtc\", \"Status\", \"HomeScore\", \"AwayScore\") VALUES ({Guid.NewGuid()}, {season.Id}, {home.Id}, {away.Id}, {DateTime.UtcNow}, {"finished"}, {-1}, {0})"));
+        await AssertPostgresError(PostgresErrorCodes.CheckViolation, () => db.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO \"Matches\" (\"Id\", \"SeasonId\", \"HomeTeamId\", \"AwayTeamId\", \"KickoffUtc\", \"Status\") VALUES ({Guid.NewGuid()}, {season.Id}, {home.Id}, {away.Id}, {DateTime.UtcNow}, {"unknown"})"));
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO \"Matches\" (\"Id\", \"SeasonId\", \"HomeTeamId\", \"AwayTeamId\", \"KickoffUtc\", \"Status\") VALUES ({Guid.NewGuid()}, {season.Id}, {home.Id}, {away.Id}, {DateTime.UtcNow}, {"postponed"})");
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO \"Matches\" (\"Id\", \"SeasonId\", \"HomeTeamId\", \"AwayTeamId\", \"KickoffUtc\", \"Status\") VALUES ({Guid.NewGuid()}, {season.Id}, {home.Id}, {away.Id}, {DateTime.UtcNow}, {"cancelled"})");
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task ApplicationEnforcesCanonicalAndParticipationReferences()
+    {
+        await using var database = await TestSchema.CreateAsync();
+        await using var db = database.CreateContext();
+        await db.Database.MigrateAsync();
+
+        var competition = new Competition { Id = Guid.NewGuid(), Name = "Competition", CountryCode = "GB" };
+        var season = new Season
+        {
+            Id = Guid.NewGuid(), CompetitionId = competition.Id, Name = "2026",
+            StartDate = new DateOnly(2026, 1, 1), EndDate = new DateOnly(2026, 12, 31)
+        };
+        var home = new Team { Id = Guid.NewGuid(), Name = "Home" };
+        var away = new Team { Id = Guid.NewGuid(), Name = "Away" };
+        db.AddRange(competition, season, home, away);
+        db.TeamSeasons.Add(new TeamSeason { TeamId = home.Id, SeasonId = season.Id });
+        await db.SaveChangesAsync();
+
+        var invalidEntityType = new ExternalIdentity
+        {
+            Id = Guid.NewGuid(), Source = "source", EntityType = "coach",
+            ExternalId = "coach-1", CanonicalId = Guid.NewGuid()
+        };
+        db.ExternalIdentities.Add(invalidEntityType);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+        db.Entry(invalidEntityType).State = EntityState.Detached;
+
+        var invalidSeasonStatus = new Season
+        {
+            Id = Guid.NewGuid(), CompetitionId = competition.Id, Name = "Invalid Status",
+            StartDate = new DateOnly(2026, 1, 1), EndDate = new DateOnly(2026, 12, 31),
+            Status = "cancelled"
+        };
+        db.Seasons.Add(invalidSeasonStatus);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+        db.Entry(invalidSeasonStatus).State = EntityState.Detached;
+
+        var wrongTargetType = new ExternalIdentity
+        {
+            Id = Guid.NewGuid(), Source = "source", EntityType = "team",
+            ExternalId = "team-1", CanonicalId = season.Id
+        };
+        db.ExternalIdentities.Add(wrongTargetType);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+        db.Entry(wrongTargetType).State = EntityState.Detached;
+
+        var missingParticipation = new Match
+        {
+            Id = Guid.NewGuid(), SeasonId = season.Id, HomeTeamId = home.Id, AwayTeamId = away.Id,
+            HomeTeam = home, AwayTeam = away, KickoffUtc = DateTime.UtcNow, Status = "scheduled"
+        };
+        db.Matches.Add(missingParticipation);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+        db.Entry(missingParticipation).State = EntityState.Detached;
+
+        var invalidMatchStatus = new Match
+        {
+            Id = Guid.NewGuid(), SeasonId = season.Id, HomeTeamId = home.Id, AwayTeamId = away.Id,
+            HomeTeam = home, AwayTeam = away, KickoffUtc = DateTime.UtcNow, Status = "unknown"
+        };
+        db.Matches.Add(invalidMatchStatus);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+        db.Entry(invalidMatchStatus).State = EntityState.Detached;
+
+        db.TeamSeasons.Add(new TeamSeason { TeamId = away.Id, SeasonId = season.Id });
+        db.ExternalIdentities.Add(new ExternalIdentity
+        {
+            Id = Guid.NewGuid(), Source = "source", EntityType = "team",
+            ExternalId = "team-1", CanonicalId = away.Id
+        });
+        db.Matches.Add(missingParticipation);
+        await db.SaveChangesAsync();
+
+        var awayParticipation = await db.TeamSeasons.SingleAsync(row =>
+            row.TeamId == away.Id && row.SeasonId == season.Id);
+        db.TeamSeasons.Remove(awayParticipation);
+        Assert.Throws<InvalidOperationException>(() => db.SaveChanges());
+        db.Entry(awayParticipation).State = EntityState.Unchanged;
+
+        var player = new Player { Id = Guid.NewGuid(), DisplayName = "Player" };
+        var playerIdentity = new ExternalIdentity
+        {
+            Id = Guid.NewGuid(), Source = "source", EntityType = "player",
+            ExternalId = "player-1", CanonicalId = player.Id
+        };
+        db.AddRange(player, playerIdentity);
+        await db.SaveChangesAsync();
+        db.Players.Remove(player);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+        db.Entry(player).State = EntityState.Unchanged;
+        db.ExternalIdentities.Remove(playerIdentity);
+        db.Players.Remove(player);
+        await db.SaveChangesAsync();
+
+        var synchronousMissingTarget = new ExternalIdentity
+        {
+            Id = Guid.NewGuid(), Source = "source", EntityType = "player",
+            ExternalId = "player-1", CanonicalId = Guid.NewGuid()
+        };
+        db.ExternalIdentities.Add(synchronousMissingTarget);
+        Assert.Throws<InvalidOperationException>(() => db.SaveChanges());
     }
 
     [Fact]

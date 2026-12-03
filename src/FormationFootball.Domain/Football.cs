@@ -6,6 +6,21 @@ public interface IAuditedRecord
     DateTimeOffset UpdatedAtUtc { get; set; }
 }
 
+public static class SeasonStatus
+{
+    public const string Upcoming = "upcoming";
+    public const string Active = "active";
+    public const string Completed = "completed";
+}
+
+public static class MatchStatus
+{
+    public const string Scheduled = "scheduled";
+    public const string Postponed = "postponed";
+    public const string Cancelled = "cancelled";
+    public const string Finished = "finished";
+}
+
 public sealed class Competition : IAuditedRecord
 {
     public Guid Id { get; set; }
@@ -26,7 +41,7 @@ public sealed class Season : IAuditedRecord
     public required string Name { get; set; }
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
-    public string Status { get; set; } = "active";
+    public string Status { get; set; } = SeasonStatus.Active;
     public DateTimeOffset CreatedAtUtc { get; set; }
     public DateTimeOffset UpdatedAtUtc { get; set; }
 }
@@ -96,6 +111,13 @@ public static class MatchRules
 {
     public static bool IsValid(Guid homeTeamId, Guid awayTeamId, string status, int? homeScore, int? awayScore) =>
         homeTeamId != awayTeamId &&
-        ((status == "scheduled" && homeScore is null && awayScore is null) ||
-         (status == "finished" && homeScore >= 0 && awayScore >= 0));
+        (((status is MatchStatus.Scheduled or MatchStatus.Postponed or MatchStatus.Cancelled) &&
+          homeScore is null && awayScore is null) ||
+         (status == MatchStatus.Finished && homeScore >= 0 && awayScore >= 0));
+}
+
+public static class SeasonRules
+{
+    public static bool IsValidStatus(string status) =>
+        status is SeasonStatus.Upcoming or SeasonStatus.Active or SeasonStatus.Completed;
 }

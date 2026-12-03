@@ -6,7 +6,7 @@ Local-first football data foundation based on [the software design plan](./Forma
 
 This is the first **vertical-slice MVP**, not all of Volume 1: synthetic competition, season, team, player, participation, source-identity and fixture records; a PostgreSQL schema and migrations; a repeatable demo-data loader; read-only ASP.NET Core endpoints; and an Angular fixture browser with season filtering and match pagination. No external football data is included. Times are stored in UTC and shown in the browser's local time.
 
-The loader only inserts fixed synthetic records if missing. It is not a general import pipeline, does not update existing records, and must not be used concurrently. Source identities use generic canonical IDs, so referential validation belongs to the future ingestion resolver and is not yet enforced. The catalog endpoints currently return at most 100 records; only matches support cursor pagination. Player and team-season read APIs, admin/import APIs, authentication, deployment hardening and the rest of the design are not yet implemented. Do not expose this prototype publicly or use it for production data.
+The loader only inserts fixed synthetic records if missing. It is not a general import pipeline, does not update existing records, and must not be used concurrently. `FootballDbContext` validates external identity targets and match/team-season participation when saving through the application; these polymorphic cross-row checks are not database constraints and do not protect writes that bypass the application. The catalog endpoints currently return at most 100 records; only matches support cursor pagination. Player and team-season read APIs, admin/import APIs, authentication, deployment hardening and the rest of the design are not yet implemented. Do not expose this prototype publicly or use it for production data.
 
 See [architecture](./ARCHITECTURE.md) for the implemented system structure and [phase plans](./PHASES.md) for remaining work and release gates.
 
@@ -57,10 +57,12 @@ See [architecture](./ARCHITECTURE.md) for the implemented system structure and [
 ## API
 
 - `GET /api/v1/competitions`: first 100 competitions, ordered by name and ID.
-- `GET /api/v1/seasons?competitionId=<uuid>`: first 100 seasons, optionally filtered by competition.
+- `GET /api/v1/seasons?competitionId=<uuid>&status=active`: first 100 seasons, optionally filtered by competition and status (`upcoming`, `active`, or `completed`). The response includes each season's status.
 - `GET /api/v1/matches?seasonId=<uuid>&pageSize=20&cursor=<cursor>`: fixtures ordered by UTC kickoff then ID. Page size is 1–100; use `nextCursor` from the preceding response, URL-encoded. A null cursor means the last page.
 
-Invalid page sizes and malformed cursors return HTTP 400 problem details. Data is read-only; there are no admin endpoints. These preliminary contracts are not yet the full design-plan API.
+Invalid season statuses, match page sizes, and malformed cursors return HTTP 400 problem details. Data is read-only; there are no admin endpoints. These preliminary contracts are not yet the full design-plan API.
+
+The current match statuses are `scheduled`, `postponed`, `cancelled`, and `finished`; only finished matches carry nonnegative scores. Season statuses are `upcoming`, `active`, and `completed`, with `active` as the default.
 
 ## Checks
 
@@ -77,4 +79,4 @@ For PostgreSQL integration tests, use a disposable database named `formationfoot
 dotnet test tests\FormationFootball.Tests\FormationFootball.Tests.csproj --filter "Category=Integration"
 ```
 
-Each test creates and removes its own uniquely named schema. The tests exercise migrations, database constraints and demo-loader replay; they fail if the connection string is missing or names a different database. Contract tests, accessible browser flows, CI and operational validation are still required before release; see the phase plans.
+Each test creates and removes its own uniquely named schema. The tests exercise migrations, database constraints, application-boundary referential validation, and demo-loader replay; they fail if the connection string is missing or names a different database. Contract tests, accessible browser flows, CI and operational validation are still required before release; see the phase plans.

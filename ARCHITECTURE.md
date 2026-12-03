@@ -60,7 +60,7 @@ All implemented endpoints are read-only and use the `/api/v1` prefix.
 | Endpoint | Behavior |
 |---|---|
 | `GET /api/v1/competitions` | Returns up to 100 competitions ordered by name, then ID. No cursor or offset pagination. |
-| `GET /api/v1/seasons?competitionId={uuid}` | Returns up to 100 seasons, optionally filtered by competition; ordered by descending start date, then ID. |
+| `GET /api/v1/seasons?competitionId={uuid}&status={status}` | Returns up to 100 seasons, optionally filtered by competition and status (`upcoming`, `active`, or `completed`); response includes status, ordered by descending start date, then ID. |
 | `GET /api/v1/matches?seasonId={uuid}&pageSize={n}&cursor={token}` | Returns a page of matches ordered by UTC kickoff, then ID. `seasonId` is optional, `pageSize` defaults to 20 and must be 1–100, and `nextCursor` is null on the last page. |
 
 Invalid match page sizes and malformed cursors return HTTP 400 problem details. Exception handling and status-code pages are enabled. OpenAPI and permissive-origin CORS for `http://localhost:4200` are enabled only in Development. No authentication or authorization is configured; do not expose this prototype publicly.
@@ -72,14 +72,14 @@ EF Core migrations in `src/FormationFootball.Infrastructure/Migrations` define t
 | Entity | Current role and relationships |
 |---|---|
 | `Competition` | Competition catalog record. A competition has seasons through `Season.CompetitionId`. |
-| `Season` | Belongs to a competition; has start/end dates and a status string. The database checks that start date is not after end date and uniquely indexes `(CompetitionId, Name)`. |
+| `Season` | Belongs to a competition; has start/end dates and a status of `upcoming`, `active`, or `completed` (`active` is the default). The database checks the status and date range and uniquely indexes `(CompetitionId, Name)`. |
 | `Team` | Canonical team record with a stored normalized-name computed column and index. |
 | `Player` | Canonical player record with a stored normalized-display-name computed column and index. Player participation/roster relationships are not implemented. |
 | `TeamSeason` | Team participation in a season, represented by the composite primary key `(TeamId, SeasonId)` and a `ParticipationState`. |
 | `ExternalIdentity` | Source/entity-type/external-ID crosswalk to a canonical ID. `(Source, EntityType, ExternalId)` is unique; `CanonicalId` is generic and is not a foreign key to a specific entity table. |
-| `Match` | Belongs to a season and references home and away teams. The database rejects identical teams and enforces scheduled-without-scores or finished-with-nonnegative-scores. |
+| `Match` | Belongs to a season and references home and away teams. Status is `scheduled`, `postponed`, `cancelled`, or `finished`; only finished matches have nonnegative scores. The database rejects identical teams and invalid status/score combinations. |
 
-Foreign-key deletes from seasons, team-season participation, and matches are restricted. Entity audit timestamps default to the database current timestamp and are set by `FootballDbContext` during `SaveChanges`/`SaveChangesAsync`. The application model also contains `MatchRules.IsValid`; the database match constraints independently enforce the corresponding participant and score rules.
+Foreign-key deletes from seasons, team-season participation, and matches are restricted. `FootballDbContext` validates season and match status rules, validates changed external identities against their declared canonical entity type, prevents deleting a canonical record while an external identity still references it, requires both match teams to have a `TeamSeason` row for the match's season, and prevents deleting a participation row still referenced by matches. Polymorphic and cross-row checks run at the application boundary rather than as database constraints; status rules are also enforced by database check constraints. Entity audit timestamps default to the database current timestamp and are set by `FootballDbContext` during `SaveChanges`/`SaveChangesAsync`.
 
 ## Configuration and local runtime
 
