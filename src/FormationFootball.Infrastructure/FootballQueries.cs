@@ -11,10 +11,13 @@ public sealed class FootballQueries(FootballDbContext db) : IFootballQueries
         await db.Competitions.AsNoTracking().OrderBy(x => x.Name).ThenBy(x => x.Id)
             .Select(x => new CompetitionDto(x.Id, x.Name, x.CountryCode)).Take(100).ToListAsync(ct);
 
-    public async Task<IReadOnlyList<SeasonDto>> Seasons(Guid? competitionId, CancellationToken ct) =>
-        await db.Seasons.AsNoTracking().Where(x => competitionId == null || x.CompetitionId == competitionId)
+    public async Task<IReadOnlyList<SeasonDto>> Seasons(Guid? competitionId, string? status, CancellationToken ct) =>
+        await db.Seasons.AsNoTracking()
+            .Where(x => competitionId == null || x.CompetitionId == competitionId)
+            .Where(x => status == null || x.Status == status)
             .OrderByDescending(x => x.StartDate).ThenBy(x => x.Id)
-            .Select(x => new SeasonDto(x.Id, x.CompetitionId, x.Name, x.StartDate, x.EndDate)).Take(100).ToListAsync(ct);
+            .Select(x => new SeasonDto(x.Id, x.CompetitionId, x.Name, x.Status, x.StartDate, x.EndDate))
+            .Take(100).ToListAsync(ct);
 
     public async Task<Page<MatchDto>> Matches(Guid? seasonId, string? cursor, int pageSize, CancellationToken ct)
     {
