@@ -1,27 +1,155 @@
 using System.Globalization;
+using System.Linq.Expressions;
 using System.Text;
+using System.Text.Json;
 using FormationFootball.Application;
+using FormationFootball.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace FormationFootball.Infrastructure;
 
 public sealed class FootballQueries(FootballDbContext db) : IFootballQueries
 {
-    public async Task<IReadOnlyList<CompetitionDto>> Competitions(CancellationToken ct) =>
-        await db.Competitions.AsNoTracking().OrderBy(x => x.Name).ThenBy(x => x.Id)
-            .Select(x => new CompetitionDto(x.Id, x.Name, x.CountryCode)).Take(100).ToListAsync(ct);
+    private static readonly Expression<Func<Match, MatchDto>> MatchProjection = x =>
+        new MatchDto(x.Id, x.SeasonId, x.KickoffUtc, x.Status,
+            new TeamDto(x.HomeTeam.Id, x.HomeTeam.Name), new TeamDto(x.AwayTeam.Id, x.AwayTeam.Name),
+            x.HomeScore == null ? null : new ScoreDto(x.HomeScore.Value, x.AwayScore!.Value));
 
-    public async Task<IReadOnlyList<SeasonDto>> Seasons(Guid? competitionId, string? status, CancellationToken ct) =>
-        await db.Seasons.AsNoTracking()
-            .Where(x => competitionId == null || x.CompetitionId == competitionId)
-            .Where(x => status == null || x.Status == status)
-            .OrderByDescending(x => x.StartDate).ThenBy(x => x.Id)
-            .Select(x => new SeasonDto(x.Id, x.CompetitionId, x.Name, x.Status, x.StartDate, x.EndDate))
-            .Take(100).ToListAsync(ct);
-
-    public async Task<Page<MatchDto>> Matches(Guid? seasonId, string? cursor, int pageSize, CancellationToken ct)
+    public async Task<Page<CompetitionDto>> Competitions(
+        string? country,
+        string? type,
+        bool? active,
+        string? cursor,
+        int pageSize,
+        CancellationToken ct)
     {
-        var query = db.Matches.AsNoTracking().Where(x => seasonId == null || x.SeasonId == seasonId);
+        var query = db.Competitions.AsNoTracking()
+            .Where(x => country == null || x.CountryCode == country)
+            .Where(x => type == null || x.Type == type)
+            .Where(x => active == null || x.IsActive == active);
+        if (cursor is not null)
+        {
+            var (name, id) = CatalogCursor.DecodeCompetition(cursor);
+            query = query.Where(x => x.Name.CompareTo(name) > 0 || (x.Name == name && x.Id.CompareTo(id) > 0));
+        }
+
+        var rows = await query.OrderBy(x => x.Name).ThenBy(x => x.Id).Take(pageSize + 1)
+            .Select(x => new CompetitionDto(x.Id, x.Name, x.CountryCode, x.Type, x.IsActive)).ToListAsync(ct);
+        var hasMore = rows.Count > pageSize;
+        if (hasMore) rows.RemoveAt(rows.Count - 1);
+        return new Page<CompetitionDto>(rows, hasMore ? CatalogCursor.EncodeCompetition(rows[^1].Name, rows[^1].Id) : null);
+    }
+
+    public Task<CompetitionDto?> Competition(Guid id, CancellationToken ct) =>
+        db.Competitions.AsNoTracking()
+            .Where(x => x.Id == id)
+            .Select(x => new CompetitionDto(x.Id, x.Name, x.CountryCode, x.Type, x.IsActive))
+            .SingleOrDefaultAsync(ct);
+
+    public async Task<Page<SeasonDto>> Seasons(
+        Guid? competitionId,
+        string? status,
+        string? cursor,
+        int pageSize,
+        CancellationToken ct)
+    {
+        var query = db.Seasons.AsNoTracking()
+            .Where(x => competitionId == null || x.CompetitionId == competitionId)
+            .Where(x => status == null || x.Status == status);
+        if (cursor is not null)
+        {
+            var (startDate, id) = CatalogCursor.DecodeSeason(cursor);
+            query = query.Where(x => x.StartDate < startDate || (x.StartDate == startDate && x.Id.CompareTo(id) > 0));
+        }
+
+        var rows = await query.OrderByDescending(x => x.StartDate).ThenBy(x => x.Id).Take(pageSize + 1)
+            .Select(x => new SeasonDto(x.Id, x.CompetitionId, x.Name, x.Status, x.StartDate, x.EndDate))
+            .ToListAsync(ct);
+        var hasMore = rows.Count > pageSize;
+        if (hasMore) rows.RemoveAt(rows.Count - 1);
+        return new Page<SeasonDto>(
+            rows,
+            hasMore ? CatalogCursor.EncodeSeason(rows[^1].StartDate, rows[^1].Id) : null);
+    }
+
+    public async Task<Page<TeamCatalogDto>> Teams(
+        Guid? seasonId,
+        Guid? competitionId,
+        string? country,
+        string? search,
+        string? cursor,
+        int pageSize,
+        CancellationToken ct)
+    {
+        var normalizedSearch = string.IsNullOrWhiteSpace(search) ? null : search.Trim().ToLowerInvariant();
+        var query = db.Teams.AsNoTracking()
+            .Where(x => country == null || x.CountryCode == country)
+            .Where(x => normalizedSearch == null || x.NormalizedName.Contains(normalizedSearch))
+            .Where(x => seasonId == null ||
+                db.TeamSeasons.Any(teamSeason => teamSeason.TeamId == x.Id && teamSeason.SeasonId == seasonId))
+            .Where(x => competitionId == null ||
+                db.TeamSeasons.Any(teamSeason =>
+                    teamSeason.TeamId == x.Id &&
+                    db.Seasons.Any(season =>
+                        season.Id == teamSeason.SeasonId && season.CompetitionId == competitionId)));
+        if (cursor is not null)
+        {
+            var (name, id) = CatalogCursor.DecodeTeam(cursor);
+            query = query.Where(x => x.Name.CompareTo(name) > 0 || (x.Name == name && x.Id.CompareTo(id) > 0));
+        }
+
+        var rows = await query.OrderBy(x => x.Name).ThenBy(x => x.Id).Take(pageSize + 1)
+            .Select(x => new TeamCatalogDto(x.Id, x.Name, x.ShortName, x.CountryCode))
+            .ToListAsync(ct);
+        var hasMore = rows.Count > pageSize;
+        if (hasMore) rows.RemoveAt(rows.Count - 1);
+        return new Page<TeamCatalogDto>(rows, hasMore ? CatalogCursor.EncodeTeam(rows[^1].Name, rows[^1].Id) : null);
+    }
+
+    public async Task<Page<PlayerCatalogDto>> Players(
+        string? search,
+        string? cursor,
+        int pageSize,
+        CancellationToken ct)
+    {
+        var normalizedSearch = string.IsNullOrWhiteSpace(search) ? null : search.Trim().ToLowerInvariant();
+        var query = db.Players.AsNoTracking()
+            .Where(x => normalizedSearch == null || x.NormalizedDisplayName.Contains(normalizedSearch));
+        if (cursor is not null)
+        {
+            var (displayName, id) = CatalogCursor.DecodePlayer(cursor);
+            query = query.Where(x =>
+                x.DisplayName.CompareTo(displayName) > 0 ||
+                (x.DisplayName == displayName && x.Id.CompareTo(id) > 0));
+        }
+
+        var rows = await query.OrderBy(x => x.DisplayName).ThenBy(x => x.Id).Take(pageSize + 1)
+            .Select(x => new PlayerCatalogDto(
+                x.Id, x.DisplayName, x.FirstName, x.LastName, x.BirthDate, x.NationalityCode))
+            .ToListAsync(ct);
+        var hasMore = rows.Count > pageSize;
+        if (hasMore) rows.RemoveAt(rows.Count - 1);
+        return new Page<PlayerCatalogDto>(
+            rows,
+            hasMore ? CatalogCursor.EncodePlayer(rows[^1].DisplayName, rows[^1].Id) : null);
+    }
+
+    public async Task<Page<MatchDto>> Matches(
+        Guid? seasonId,
+        Guid? teamId,
+        string? status,
+        DateTime? fromUtc,
+        DateTime? toUtc,
+        string? cursor,
+        int pageSize,
+        CancellationToken ct)
+    {
+        var query = db.Matches.AsNoTracking()
+            .Where(x => seasonId == null || x.SeasonId == seasonId)
+            .Where(x => teamId == null || x.HomeTeamId == teamId || x.AwayTeamId == teamId)
+            .Where(x => status == null || x.Status == status)
+            .Where(x => fromUtc == null || x.KickoffUtc >= fromUtc)
+            .Where(x => toUtc == null || x.KickoffUtc < toUtc);
         if (cursor is not null)
         {
             var (kickoff, id) = MatchCursor.Decode(cursor);
@@ -29,13 +157,76 @@ public sealed class FootballQueries(FootballDbContext db) : IFootballQueries
         }
 
         var rows = await query.OrderBy(x => x.KickoffUtc).ThenBy(x => x.Id).Take(pageSize + 1)
-            .Select(x => new MatchDto(x.Id, x.SeasonId, x.KickoffUtc, x.Status,
-                new TeamDto(x.HomeTeam.Id, x.HomeTeam.Name), new TeamDto(x.AwayTeam.Id, x.AwayTeam.Name),
-                x.HomeScore == null ? null : new ScoreDto(x.HomeScore.Value, x.AwayScore!.Value)))
+            .Select(MatchProjection)
             .ToListAsync(ct);
         var hasMore = rows.Count > pageSize;
         if (hasMore) rows.RemoveAt(rows.Count - 1);
         return new Page<MatchDto>(rows, hasMore ? MatchCursor.Encode(rows[^1].KickoffUtc, rows[^1].Id) : null);
+    }
+
+    public Task<MatchDto?> Match(Guid id, CancellationToken ct) =>
+        db.Matches.AsNoTracking()
+            .Where(x => x.Id == id)
+            .Select(MatchProjection)
+            .SingleOrDefaultAsync(ct);
+}
+
+public static class CatalogCursor
+{
+    private sealed record Payload(string Kind, string? Value, Guid Id);
+
+    public static string EncodeCompetition(string name, Guid id) =>
+        Encode(new Payload("competition", name, id));
+
+    public static (string Name, Guid Id) DecodeCompetition(string cursor)
+    {
+        var payload = Decode(cursor, "competition");
+        return (payload.Value!, payload.Id);
+    }
+
+    public static string EncodeTeam(string name, Guid id) =>
+        Encode(new Payload("team", name, id));
+
+    public static (string Name, Guid Id) DecodeTeam(string cursor)
+    {
+        var payload = Decode(cursor, "team");
+        return (payload.Value!, payload.Id);
+    }
+
+    public static string EncodePlayer(string displayName, Guid id) =>
+        Encode(new Payload("player", displayName, id));
+
+    public static (string DisplayName, Guid Id) DecodePlayer(string cursor)
+    {
+        var payload = Decode(cursor, "player");
+        return (payload.Value!, payload.Id);
+    }
+
+    public static string EncodeSeason(DateOnly startDate, Guid id) =>
+        Encode(new Payload("season", startDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), id));
+
+    public static (DateOnly StartDate, Guid Id) DecodeSeason(string cursor)
+    {
+        var payload = Decode(cursor, "season");
+        if (DateOnly.TryParseExact(payload.Value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var startDate))
+            return (startDate, payload.Id);
+        throw new ArgumentException("Invalid season cursor.", nameof(cursor));
+    }
+
+    private static string Encode(Payload payload) =>
+        Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(payload));
+
+    private static Payload Decode(string cursor, string expectedKind)
+    {
+        try
+        {
+            var payload = JsonSerializer.Deserialize<Payload>(Convert.FromBase64String(cursor));
+            if (payload is not null && payload.Kind == expectedKind && payload.Value is not null)
+                return payload;
+        }
+        catch (FormatException) { }
+        catch (JsonException) { }
+        throw new ArgumentException($"Invalid {expectedKind} cursor.", nameof(cursor));
     }
 }
 

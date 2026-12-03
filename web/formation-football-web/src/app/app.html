@@ -25,6 +25,14 @@
               <option [value]="competition.id">{{ competition.name }}</option>
             }
           </select>
+          @if (nextCompetitionCursor()) {
+            <button id="load-more-competitions" class="more" type="button" [disabled]="competitionsMoreLoading()" (click)="loadMoreCompetitions()">
+              {{ competitionsMoreLoading() ? 'Loading…' : 'Load more competitions' }}
+            </button>
+          }
+          @if (competitionsMoreError()) {
+            <p class="notice" role="alert">More competitions could not be loaded. <button (click)="loadMoreCompetitions()">Try again</button></p>
+          }
         </div>
         <div class="field">
           <label for="season">Season</label>
@@ -34,6 +42,14 @@
               <option [value]="season.id">{{ season.name }}</option>
             }
           </select>
+          @if (nextSeasonsCursor()) {
+            <button id="load-more-seasons" class="more" type="button" [disabled]="seasonsMoreLoading()" (click)="loadMoreSeasons()">
+              {{ seasonsMoreLoading() ? 'Loading…' : 'Load more seasons' }}
+            </button>
+          }
+          @if (seasonsMoreError()) {
+            <p class="notice" role="alert">More seasons could not be loaded. <button (click)="loadMoreSeasons()">Try again</button></p>
+          }
         </div>
       </div>
       @if (catalogError()) {

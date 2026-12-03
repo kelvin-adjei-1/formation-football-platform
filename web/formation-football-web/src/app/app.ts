@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 
-interface Competition { id: string; name: string; countryCode: string }
+interface Competition { id: string; name: string; countryCode: string; type: string | null; isActive: boolean }
 interface Season { id: string; competitionId: string; name: string; status: string; startDate: string; endDate: string }
 interface Team { id: string; name: string }
 interface Match {
@@ -24,13 +24,19 @@ export class App implements OnInit, OnDestroy {
   private seasonsRequest?: Subscription;
   private matchesRequest?: Subscription;
   protected readonly competitions = signal<Competition[]>([]);
+  protected readonly nextCompetitionCursor = signal<string | null>(null);
   protected readonly seasons = signal<Season[]>([]);
+  protected readonly nextSeasonsCursor = signal<string | null>(null);
   protected readonly matches = signal<Match[]>([]);
   protected readonly nextCursor = signal<string | null>(null);
   protected readonly loading = signal(false);
   protected readonly catalogError = signal(false);
+  protected readonly competitionsMoreLoading = signal(false);
+  protected readonly competitionsMoreError = signal(false);
   protected readonly seasonsLoading = signal(false);
   protected readonly seasonsError = signal(false);
+  protected readonly seasonsMoreLoading = signal(false);
+  protected readonly seasonsMoreError = signal(false);
   protected readonly matchesError = signal(false);
   protected selectedCompetition = '';
   protected selectedSeason = '';
@@ -51,21 +57,78 @@ export class App implements OnInit, OnDestroy {
   protected loadCompetitions(): void {
     this.competitionsRequest?.unsubscribe();
     this.catalogError.set(false);
-    this.competitionsRequest = this.http.get<Competition[]>('/api/v1/competitions').subscribe({
-      next: (data) => this.competitions.set(data),
+    this.competitionsMoreError.set(false);
+    this.competitionsMoreLoading.set(false);
+    this.nextCompetitionCursor.set(null);
+    const params = new HttpParams().set('pageSize', '100');
+    this.competitionsRequest = this.http.get<Page<Competition>>('/api/v1/competitions', { params }).subscribe({
+      next: (page) => {
+        this.competitions.set(page.items);
+        this.nextCompetitionCursor.set(page.nextCursor);
+      },
       error: () => this.catalogError.set(true),
+    });
+  }
+
+  protected loadMoreCompetitions(): void {
+    const cursor = this.nextCompetitionCursor();
+    if (!cursor || this.competitionsMoreLoading()) return;
+
+    this.competitionsMoreLoading.set(true);
+    this.competitionsMoreError.set(false);
+    const params = new HttpParams().set('pageSize', '100').set('cursor', cursor);
+    this.competitionsRequest?.unsubscribe();
+    this.competitionsRequest = this.http.get<Page<Competition>>('/api/v1/competitions', { params }).subscribe({
+      next: (page) => {
+        this.competitions.set([...this.competitions(), ...page.items]);
+        this.nextCompetitionCursor.set(page.nextCursor);
+        this.competitionsMoreLoading.set(false);
+      },
+      error: () => {
+        this.competitionsMoreError.set(true);
+        this.competitionsMoreLoading.set(false);
+      },
     });
   }
 
   protected loadSeasons(): void {
     this.seasonsRequest?.unsubscribe();
     this.seasonsError.set(false);
+    this.seasonsMoreError.set(false);
+    this.seasonsMoreLoading.set(false);
     this.seasonsLoading.set(true);
-    let params = new HttpParams();
+    this.nextSeasonsCursor.set(null);
+    let params = new HttpParams().set('pageSize', '100');
     if (this.selectedCompetition) params = params.set('competitionId', this.selectedCompetition);
-    this.seasonsRequest = this.http.get<Season[]>('/api/v1/seasons', { params }).subscribe({
-      next: (data) => { this.seasons.set(data); this.seasonsLoading.set(false); },
+    this.seasonsRequest = this.http.get<Page<Season>>('/api/v1/seasons', { params }).subscribe({
+      next: (page) => {
+        this.seasons.set(page.items);
+        this.nextSeasonsCursor.set(page.nextCursor);
+        this.seasonsLoading.set(false);
+      },
       error: () => { this.seasonsError.set(true); this.seasonsLoading.set(false); },
+    });
+  }
+
+  protected loadMoreSeasons(): void {
+    const cursor = this.nextSeasonsCursor();
+    if (!cursor || this.seasonsMoreLoading()) return;
+
+    this.seasonsMoreLoading.set(true);
+    this.seasonsMoreError.set(false);
+    let params = new HttpParams().set('pageSize', '100').set('cursor', cursor);
+    if (this.selectedCompetition) params = params.set('competitionId', this.selectedCompetition);
+    this.seasonsRequest?.unsubscribe();
+    this.seasonsRequest = this.http.get<Page<Season>>('/api/v1/seasons', { params }).subscribe({
+      next: (page) => {
+        this.seasons.set([...this.seasons(), ...page.items]);
+        this.nextSeasonsCursor.set(page.nextCursor);
+        this.seasonsMoreLoading.set(false);
+      },
+      error: () => {
+        this.seasonsMoreError.set(true);
+        this.seasonsMoreLoading.set(false);
+      },
     });
   }
 
