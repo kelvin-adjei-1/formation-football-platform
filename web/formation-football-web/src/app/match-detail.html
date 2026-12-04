@@ -1,0 +1,37 @@
+<div class="detail-shell">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="masthead">
+    <a class="brand" routerLink="/" aria-label="Formation Football Platform home">
+      <span class="mark">F</span><span>FORMATION <small>FOOTBALL PLATFORM</small></span>
+    </a>
+    <span class="tag">MATCH CENTRE</span>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <a class="back-link" routerLink="/" queryParamsHandling="preserve">← Back to fixtures</a>
+    <section aria-labelledby="match-heading">
+      <p class="eyebrow">FIXTURE / RESULT</p>
+      <h1 id="match-heading">Match details</h1>
+      @if (loading()) {
+        <div class="state" role="status">Loading match details…</div>
+      } @else if (error() === 'not-found') {
+        <div class="state" role="alert">This match could not be found.</div>
+      } @else if (error() === 'unavailable') {
+        <p class="notice" role="alert">Match details are unavailable. <button type="button" (click)="retry()">Try again</button></p>
+      } @else if (match(); as match) {
+        <article class="detail-card">
+          <div class="kickoff">
+            <span>{{ match.kickoffUtc | date:'fullDate' }}</span>
+            <span>{{ match.kickoffUtc | date:'shortTime' }} local time</span>
+          </div>
+          <div class="teams">
+            <strong>{{ match.home.name }}</strong>
+            <span class="score">{{ match.score ? match.score.home + ' – ' + match.score.away : 'vs' }}</span>
+            <strong>{{ match.away.name }}</strong>
+          </div>
+          <p class="status">{{ match.status }}</p>
+        </article>
+      }
+    </section>
+  </main>
+  <footer><span>FORMATION FOOTBALL PLATFORM</span><span>SYNTHETIC DEMO DATA</span></footer>
+</div>

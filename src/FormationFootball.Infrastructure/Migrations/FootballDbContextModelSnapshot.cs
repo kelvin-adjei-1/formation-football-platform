@@ -67,6 +67,8 @@ namespace FormationFootball.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Name", "Id");
+
                     b.HasIndex("CountryCode", "Type", "IsActive");
 
                     b.ToTable("Competitions");
@@ -223,6 +225,8 @@ namespace FormationFootball.Infrastructure.Migrations
 
                     b.HasIndex("NormalizedDisplayName");
 
+                    b.HasIndex("DisplayName", "Id");
+
                     b.ToTable("Players");
                 });
 
@@ -267,6 +271,8 @@ namespace FormationFootball.Infrastructure.Migrations
 
                     b.HasIndex("CompetitionId", "Name")
                         .IsUnique();
+
+                    b.HasIndex("CompetitionId", "Status", "StartDate", "Id");
 
                     b.ToTable("Seasons", t =>
                         {
@@ -314,6 +320,10 @@ namespace FormationFootball.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizedName");
+
+                    b.HasIndex("Name", "Id");
+
+                    b.HasIndex("CountryCode", "Name", "Id");
 
                     b.ToTable("Teams");
                 });

@@ -4,7 +4,7 @@ The [software design plan](./FormationFootballPlatform_Software_Design_Plan.pdf)
 
 ## Phase 0 — discovery and decisions
 
-**Status:** Technical discovery is documented; product and operational decisions remain open. The implemented slice uses .NET 10, EF Core/Npgsql, PostgreSQL, and Angular. The intended live data source and its rights, read audience, hosting, and production access policy still require agreement.
+**Status:** Partially decided. The synthetic-only MVP scope, local audience, UTC/kickoff policy, canonical status rules, neutral-venue non-support, synthetic identity policy, and deferred public/auth/import behavior are recorded in [PROJECT_DECISIONS.md](./PROJECT_DECISIONS.md). Live-provider rights, provider selection, hosting/budget, identity-provider roles, and availability/backup/retention targets remain open.
 
 **Work:** Confirm user journeys, scope, data license and redistribution rights, season naming and timezone conventions, neutral-venue behavior, identity and merge policy, hosting/budget, backup requirements, and public versus authenticated reads. Record material decisions before bringing in real data.
 
@@ -12,7 +12,7 @@ The [software design plan](./FormationFootballPlatform_Software_Design_Plan.pdf)
 
 ## Phase 1 — canonical foundation
 
-**Status:** Partial: canonical player and team-season entities, source identity crosswalk, normalized-name indexes, audit timestamps, an additive migration, application-boundary identity/participation validation, and the selected season/match status rules are implemented. PostgreSQL integration tests cover migration from empty and prior schemas, constraints, seed replay, validation rules, and cursor ordering.
+**Status:** Partial: canonical player and team-season entities, source identity crosswalk, normalized-name indexes, audit timestamps, additive migrations, application-boundary identity/participation validation, and the selected season/match status rules are implemented. PostgreSQL integration tests cover migration from empty and prior schemas, constraints, seed replay, validation rules, and cursor ordering. An idempotent full migration script has been generated at `migrations-review.sql` for review.
 
 **Work:** Continue reviewing generated migration SQL and applying schema changes through an explicit migration release process.
 
@@ -22,23 +22,25 @@ The [software design plan](./FormationFootballPlatform_Software_Design_Plan.pdf)
 
 **Depends on:** Phase 0 source rights and Phase 1 identity/schema decisions.
 
+**Status:** Blocked on provider selection. A real feed, its license, attribution/redistribution terms, rate limits, and retention policy have not been selected. The project remains synthetic-only and must not assume or connect an external provider. Source-independent synthetic contract fixtures and the existing demo loader can continue, but they are not a production ingestion pipeline.
+
 **Work:** Select one permitted source and record terms, retention and attribution. Build a separate worker with input validation, source-scoped identity mapping, transactional idempotent upserts, batch/record audit, reject reports, retry/checkpoint behavior and synthetic contract fixtures. Add a dry-run and operator workflow.
 
 **Exit:** Replaying a source batch creates no duplicates and updates mapped records; invalid links and malformed data are reviewable; recovery and rights are verified. The current demo loader is not this pipeline.
 
 ## Phase 3 — read API
 
-**Status:** Partial: competition, season, team, player and match list endpoints support stable cursor pagination; competitions filter by country, type and active flag, and competition details link to seasons; seasons filter by competition and status; teams filter by season, competition, country and name; players filter by display-name search; matches filter by season, team, status, and a half-open UTC kickoff range; match detail reads include canonical teams and score. PostgreSQL cursor/filter/detail tests pass; player/team details and complete OpenAPI work remain outstanding.
+**Status:** Partial: competition, season, team, player and match list endpoints support stable cursor pagination; competitions filter by country, type and active flag, and competition details link to seasons; seasons filter by competition and status; teams filter by season, competition, country and name and have a profile detail endpoint; players filter by display-name search and have a profile detail endpoint; matches filter by season, team, status, and a half-open UTC kickoff range; match detail reads include canonical teams and score. PostgreSQL cursor/filter/detail tests pass. Each GET operation has named OpenAPI metadata, typed success schemas, and documented 400/404 Problem Details responses; the generated document was runtime-verified. The API preserves or generates `X-Correlation-ID` for every response. Composite indexes for catalog/season/team/player cursor keys are migrated, alongside existing match and participation indexes. Live indexed query-plan verification, access policy, and consistent validation remain outstanding.
 
-**Work:** Add remaining documented catalog, player, team and match detail routes and filters; publish complete versioned OpenAPI with explicit DTOs and consistent problem details, validation and correlation IDs. Test indexed query plans and access policy.
+**Work:** Complete validation and correlation IDs. Test indexed query plans and access policy.
 
 **Exit:** Contract and PostgreSQL-backed pagination/filter tests pass, including tied sort keys, invalid input and missing resources. API behavior and examples match the published contract.
 
 ## Phase 4 — Angular experience
 
-**Status:** Partial: fixture browser, competition/season selectors, loading, empty and error states, and on-demand pagination for competitions/seasons exist.
+**Status:** Partial: fixture browser, paginated competition catalog and detail pages, filtered and paginated team directory with routed profiles, debounced player search with routed player profiles, routed match details, and URL-persisted browse filters exist. Every route provides a skip-to-main-content link, a non-tabbable main landmark for skip-link focus, visible keyboard focus styles, and mobile layouts with touch-sized controls. Synthetic browser validation passed at 1280x800 and 390x844 for the match centre, competition directory, team directory, player profile, and match detail using the disposable database; the first Tab reached the skip link and Enter moved focus to `<main>`. The 390px views had no horizontal overflow. Loading, empty, 503, and 404 states were observed; 503 and not-found states rendered accessible alerts. Loading/empty competition and team-directory checks are covered by component tests, while competition, team, player, and match detail behavior has routed component coverage. A final repeatable browser pass for all detail routes and keyboard-only sequence remained blocked by a browser automation connection timeout. A real provider is not used.
 
-**Work:** Add catalog/detail pages, player search and match detail; preserve filters in URLs, debounce and cancel searches, and create an authorized import monitor after Phase 2 and Phase 5 access controls exist.
+**Work:** Complete keyboard-only and responsive browser validation, and create an authorized import monitor after Phase 2 and Phase 5 access controls exist.
 
 **Exit:** Users can navigate competition → season → match and browse teams/players, including empty, error and keyboard-only paths. Component tests and a browser smoke test pass at mobile and desktop sizes.
 

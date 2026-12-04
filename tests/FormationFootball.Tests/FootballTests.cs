@@ -1,11 +1,48 @@
 using FormationFootball.Domain;
 using FormationFootball.Infrastructure;
+using FormationFootball.Api.Middleware;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Http;
 
 namespace FormationFootball.Tests;
 
 public class FootballTests
 {
+    [Fact]
+    public async Task CorrelationMiddlewarePreservesValidClientId()
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Headers[CorrelationIdMiddleware.HeaderName] = "trace-123";
+        var middleware = new CorrelationIdMiddleware(_ =>
+        {
+            context.Response.StatusCode = StatusCodes.Status200OK;
+            return Task.CompletedTask;
+        });
+
+        await middleware.InvokeAsync(context);
+
+        Assert.Equal("trace-123", context.Response.Headers[CorrelationIdMiddleware.HeaderName].ToString());
+        Assert.Equal("trace-123", context.TraceIdentifier);
+    }
+
+    [Fact]
+    public async Task CorrelationMiddlewareGeneratesIdForMissingOrInvalidInput()
+    {
+        foreach (var invalidId in new string[] { "", new string('x', 65) })
+        {
+            var context = new DefaultHttpContext();
+            if (invalidId.Length > 0)
+                context.Request.Headers[CorrelationIdMiddleware.HeaderName] = invalidId;
+            var middleware = new CorrelationIdMiddleware(_ => Task.CompletedTask);
+
+            await middleware.InvokeAsync(context);
+
+            var responseId = context.Response.Headers[CorrelationIdMiddleware.HeaderName].ToString();
+            Assert.True(Guid.TryParse(responseId, out _));
+            Assert.Equal(responseId, context.TraceIdentifier);
+        }
+    }
+
     [Fact]
     public void MatchRulesRejectInvalidParticipantsAndScores()
     {
@@ -56,6 +93,28 @@ public class FootballTests
             teamSeason.FindPrimaryKey()!.Properties.Select(x => x.Name));
         Assert.Contains(teamSeason.GetIndexes(), x =>
             x.Properties.Select(p => p.Name).SequenceEqual(new[] { nameof(TeamSeason.SeasonId) }));
+
+        var competition = db.Model.FindEntityType(typeof(Competition))!;
+        Assert.Contains(competition.GetIndexes(), x =>
+            x.Properties.Select(p => p.Name).SequenceEqual(new[] { nameof(Competition.Name), nameof(Competition.Id) }));
+
+        var season = db.Model.FindEntityType(typeof(Season))!;
+        Assert.Contains(season.GetIndexes(), x =>
+            x.Properties.Select(p => p.Name).SequenceEqual(new[]
+            {
+                nameof(Season.CompetitionId),
+                nameof(Season.Status),
+                nameof(Season.StartDate),
+                nameof(Season.Id)
+            }));
+
+        var team = db.Model.FindEntityType(typeof(Team))!;
+        Assert.Contains(team.GetIndexes(), x =>
+            x.Properties.Select(p => p.Name).SequenceEqual(new[] { nameof(Team.Name), nameof(Team.Id) }));
+
+        var player = db.Model.FindEntityType(typeof(Player))!;
+        Assert.Contains(player.GetIndexes(), x =>
+            x.Properties.Select(p => p.Name).SequenceEqual(new[] { nameof(Player.DisplayName), nameof(Player.Id) }));
 
         var identity = db.Model.FindEntityType(typeof(ExternalIdentity))!;
         Assert.Contains(identity.GetIndexes(), x =>

@@ -15,13 +15,13 @@ flowchart LR
     Migrations["EF Core migrations"] -. "explicit schema updates" .-> Db
 ```
 
-The browser uses the Angular development proxy to forward `/api` requests to the API. The worker is not a continuously running service: it inserts a fixed synthetic dataset and exits. There is no external data-source integration, queue, scheduler, authentication service, or production hosting topology in the implemented slice.
+The browser uses the Angular development proxy to forward `/api` requests to the API. The worker is not a continuously running service: it inserts a fixed synthetic dataset and exits. There is no external data-source integration, queue, scheduler, authentication service, or production hosting topology in the implemented slice. The approved local scope and blocked provider/hosting decisions are recorded in [PROJECT_DECISIONS.md](./PROJECT_DECISIONS.md).
 
 ## Code organization
 
 | Area | Responsibility | Main boundary |
 |---|---|---|
-| `web/formation-football-web` | Single-page Angular fixture browser; fetches catalog and match data and renders loading, empty, and error states. | `src/main.ts` bootstraps the root `App` component. `app.routes.ts` currently has no routes. |
+| `web/formation-football-web` | Angular fixture browser, competition catalog/detail pages, team directory/detail, player search/detail, and match detail routes; fetches catalog and match data and renders loading, empty, and error states. | `src/main.ts` bootstraps the root `App` shell. `app.routes.ts` maps `/`, `/competitions`, `/competitions/:id`, `/teams`, `/teams/:id`, `/players/:id`, and `/matches/:id`. |
 | `src/FormationFootball.Api` | ASP.NET Core minimal API, dependency injection, HTTP error handling, development OpenAPI, and local CORS. | `Program.cs` maps the `/api/v1` GET endpoints. |
 | `src/FormationFootball.Application` | Read DTOs, generic page result, and `IFootballQueries` interface. | API depends on the query interface; infrastructure implements it. |
 | `src/FormationFootball.Domain` | Canonical football records, audit contract, and match validity rule. | Referenced by infrastructure and the ingestion worker. |
@@ -47,10 +47,10 @@ The domain project has no project references. The application project references
 
 ## Request and data flow
 
-1. The root Angular component requests the first competition, season, and match pages when initialized. Changing filters reloads seasons or matches; choosing a competition without a season suppresses the unfiltered match list. The catalog selectors append later pages on demand.
+1. The `/` Angular route requests the first competition, season, and match pages when initialized. Competition, season, and player filters are restored from query parameters and updated as selections change; match-detail links and the return link retain them. Changing filters reloads seasons or matches; choosing a competition without a season suppresses the unfiltered match list. Catalog selectors and player search append later pages on demand; player searches debounce input and cancel stale requests. Player results open `/players/:id`, which loads a profile and returns to the preserved search. `/competitions` lists competitions and `/competitions/:id` loads a competition and its seasons, linking a selected season back to the filtered fixture browser. `/teams` restores its competition, season, country, and name filters from the URL and queries matching team pages; selecting a team opens `/teams/:id`, which returns to the preserved directory filters. Match links open `/matches/:id`, which fetches the match detail endpoint.
 2. The API resolves `IFootballQueries` to `FootballQueries` and uses a scoped `FootballDbContext` configured with Npgsql.
 3. Query methods use no-tracking EF Core reads and project entities to application DTOs. Match results include home/away team names and an optional score.
-4. Competition, season, and match pages use Base64 cursors with endpoint-specific payloads and stable tie-breakers: `(Name, Id)`, `(StartDate descending, Id)`, and `(KickoffUtc, Id)`. Fetching one extra row determines whether to return a next cursor.
+4. Competition, season, and match pages use Base64 cursors with endpoint-specific payloads and stable tie-breakers: `(Name, Id)`, `(StartDate descending, Id)`, and `(KickoffUtc, Id)`. Fetching one extra row determines whether to return a next cursor. EF Core indexes cover catalog/season/team/player cursor keys and the existing match, team-season, and filtered match indexes support the read queries.
 5. The worker opens a database transaction, inserts deterministic demo records only when their IDs/source identities are absent, saves, commits, then exits. It is not a general importer and is not safe for concurrent execution.
 
 ## HTTP surface
@@ -63,11 +63,13 @@ All implemented endpoints are read-only and use the `/api/v1` prefix.
 | `GET /api/v1/competitions/{id}` | Returns competition details and a relative `seasonsUrl`; returns HTTP 404 problem details when absent. |
 | `GET /api/v1/seasons?competitionId={uuid}&status={status}&pageSize={n}&cursor={token}` | Returns a page of seasons, optionally filtered by competition and status (`upcoming`, `active`, or `completed`); response includes status, ordered by descending start date, then ID. |
 | `GET /api/v1/teams?seasonId={uuid}&competitionId={uuid}&country={code}&q={text}&pageSize={n}&cursor={token}` | Returns a page of teams optionally filtered by season participation, competition participation, exact country code, and case-insensitive name substring; ordered by name, then ID. Results include name, short name, and country code. |
+| `GET /api/v1/teams/{id}` | Returns canonical team profile fields; returns HTTP 404 problem details when absent. |
 | `GET /api/v1/players?q={text}&pageSize={n}&cursor={token}` | Returns a page of players optionally filtered by a case-insensitive display-name substring; ordered by display name, then ID. Results include display name, first/last name, birth date, and nationality code. |
+| `GET /api/v1/players/{id}` | Returns canonical player profile fields; returns HTTP 404 problem details when absent. |
 | `GET /api/v1/matches?seasonId={uuid}&teamId={uuid}&status={status}&from={timestamp}&to={timestamp}&pageSize={n}&cursor={token}` | Returns a page of matches optionally filtered by season, either participating team, status, and kickoff range. `from` is inclusive; `to` is exclusive. Inputs require ISO 8601 timestamps with explicit offsets and are normalized to UTC. |
 | `GET /api/v1/matches/{id}` | Returns one match with canonical team details and optional score; returns HTTP 404 problem details when absent. |
 
-All list responses use the shape `{ items, nextCursor }`; `pageSize` defaults to 20 and must be 1–100. Invalid season or match statuses, team IDs, date ranges, active values, page sizes, malformed cursors, or cursors from another endpoint return HTTP 400 problem details. Competition country and type filters use exact matches. Exception handling and status-code pages are enabled. OpenAPI and permissive-origin CORS for `http://localhost:4200` are enabled only in Development. No authentication or authorization is configured; do not expose this prototype publicly.
+All list responses use the shape `{ items, nextCursor }`; `pageSize` defaults to 20 and must be 1–100. Invalid season or match statuses, team IDs, date ranges, active values, page sizes, malformed cursors, or cursors from another endpoint return HTTP 400 problem details. Competition country and type filters use exact matches. Exception handling and status-code pages are enabled. Every response includes `X-Correlation-ID`; valid client values are preserved, while missing or invalid values are replaced with a generated UUID. Development OpenAPI documents each GET operation with a name, summary, description, typed success schema, and relevant 400 or 404 problem response. OpenAPI and permissive-origin CORS for `http://localhost:4200` are enabled only in Development. No authentication or authorization is configured; do not expose this prototype publicly.
 
 ## Persisted model
 
@@ -95,9 +97,8 @@ Foreign-key deletes from seasons, team-season participation, and matches are res
 
 ## Current limitations and boundaries
 
-- The UI is one root-page fixture browser; router paths are not defined.
-- List endpoints paginate, but player/team detail, search, write/admin APIs, and import-monitor UI are not implemented.
-- Player detail, roster-based filters, team detail, write/admin APIs, and import-monitor UI remain unimplemented.
+- The UI has fixture-browser, competition catalog/detail, team directory/detail, and player profile routes.
+- List endpoints paginate; roster-based filters, write/admin APIs, and import-monitor UI are not implemented.
 - Synthetic data is the only supported loader input. Source licensing, identity resolution across real providers, and production ingestion operations remain future work.
 - Authentication, production CORS policy, deployment, observability, backup/restore, and release automation are not implemented.
 - This document records current behavior; the [phase roadmap](./PHASES.md) tracks the work required to extend and harden it.

@@ -2,8 +2,10 @@ using System.Globalization;
 using FormationFootball.Application;
 using FormationFootball.Domain;
 using FormationFootball.Infrastructure;
+using FormationFootball.Api.Middleware;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 var builder = WebApplication.CreateBuilder(args);
 var connection = builder.Configuration.GetConnectionString("Football")
@@ -16,6 +18,7 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
+app.UseCorrelationId();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
@@ -52,7 +55,13 @@ app.MapGet("/api/v1/competitions", async (
         }
     }
     return Results.Ok(await queries.Competitions(country, type, activeFilter, cursor, size, ct));
-});
+})
+    .WithName("ListCompetitions")
+    .WithTags("Competitions")
+    .WithSummary("List competitions")
+    .WithDescription("Returns competitions ordered by name and ID. Optional country, type, and active filters use exact matches.")
+    .Produces<Page<CompetitionDto>>(StatusCodes.Status200OK)
+    .ProducesProblem(StatusCodes.Status400BadRequest);
 app.MapGet("/api/v1/competitions/{id:guid}", async (Guid id, IFootballQueries queries, CancellationToken ct) =>
 {
     var competition = await queries.Competition(id, ct);
@@ -65,7 +74,13 @@ app.MapGet("/api/v1/competitions/{id:guid}", async (Guid id, IFootballQueries qu
             competition.Type,
             competition.IsActive,
             $"/api/v1/seasons?competitionId={competition.Id:D}"));
-});
+})
+    .WithName("GetCompetitionById")
+    .WithTags("Competitions")
+    .WithSummary("Get a competition by ID")
+    .WithDescription("Returns a competition profile and its seasons URL, or 404 when it does not exist.")
+    .Produces<CompetitionDetailDto>(StatusCodes.Status200OK)
+    .ProducesProblem(StatusCodes.Status404NotFound);
 app.MapGet("/api/v1/seasons", async (Guid? competitionId, string? status, string? cursor, int? pageSize, IFootballQueries queries, CancellationToken ct) =>
 {
     var size = pageSize ?? 20;
@@ -82,7 +97,13 @@ app.MapGet("/api/v1/seasons", async (Guid? competitionId, string? status, string
         }
     }
     return Results.Ok(await queries.Seasons(competitionId, status, cursor, size, ct));
-});
+})
+    .WithName("ListSeasons")
+    .WithTags("Seasons")
+    .WithSummary("List seasons")
+    .WithDescription("Returns seasons ordered by descending start date and ID. Supports competition and status filters.")
+    .Produces<Page<SeasonDto>>(StatusCodes.Status200OK)
+    .ProducesProblem(StatusCodes.Status400BadRequest);
 app.MapGet("/api/v1/teams", async (
     Guid? seasonId,
     Guid? competitionId,
@@ -105,7 +126,33 @@ app.MapGet("/api/v1/teams", async (
         }
     }
     return Results.Ok(await queries.Teams(seasonId, competitionId, country, q, cursor, size, ct));
-});
+})
+    .WithName("ListTeams")
+    .WithTags("Teams")
+    .WithSummary("List teams")
+    .WithDescription("Returns teams ordered by name and ID. Supports season, competition, exact country, and case-insensitive name filters.")
+    .Produces<Page<TeamCatalogDto>>(StatusCodes.Status200OK)
+    .ProducesProblem(StatusCodes.Status400BadRequest);
+app.MapGet("/api/v1/teams/{id:guid}", async Task<Results<Ok<TeamDetailDto>, ProblemHttpResult>> (
+    Guid id,
+    IFootballQueries queries,
+    CancellationToken ct) =>
+{
+    var team = await queries.Team(id, ct);
+    if (team is null)
+        return TypedResults.Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: "Team not found",
+            detail: $"No team exists with ID '{id}'.");
+
+    return TypedResults.Ok(team);
+})
+    .WithName("GetTeamById")
+    .WithTags("Teams")
+    .WithSummary("Get a team by ID")
+    .WithDescription("Returns the canonical team profile fields, or 404 when the team does not exist.")
+    .Produces<TeamDetailDto>(StatusCodes.Status200OK)
+    .ProducesProblem(StatusCodes.Status404NotFound);
 app.MapGet("/api/v1/players", async (
     string? q,
     string? cursor,
@@ -125,7 +172,33 @@ app.MapGet("/api/v1/players", async (
         }
     }
     return Results.Ok(await queries.Players(q, cursor, size, ct));
-});
+})
+    .WithName("ListPlayers")
+    .WithTags("Players")
+    .WithSummary("List players")
+    .WithDescription("Returns players ordered by display name and ID, optionally filtered by a case-insensitive name substring.")
+    .Produces<Page<PlayerCatalogDto>>(StatusCodes.Status200OK)
+    .ProducesProblem(StatusCodes.Status400BadRequest);
+app.MapGet("/api/v1/players/{id:guid}", async Task<Results<Ok<PlayerDetailDto>, ProblemHttpResult>> (
+    Guid id,
+    IFootballQueries queries,
+    CancellationToken ct) =>
+{
+    var player = await queries.Player(id, ct);
+    if (player is null)
+        return TypedResults.Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: "Player not found",
+            detail: $"No player exists with ID '{id}'.");
+
+    return TypedResults.Ok(player);
+})
+    .WithName("GetPlayerById")
+    .WithTags("Players")
+    .WithSummary("Get a player by ID")
+    .WithDescription("Returns the canonical player profile fields, or 404 when the player does not exist.")
+    .Produces<PlayerDetailDto>(StatusCodes.Status200OK)
+    .ProducesProblem(StatusCodes.Status404NotFound);
 app.MapGet("/api/v1/matches", async (
     Guid? seasonId,
     string? teamId,
@@ -175,14 +248,26 @@ app.MapGet("/api/v1/matches", async (
         }
     }
     return Results.Ok(await queries.Matches(seasonId, parsedTeamId, status, fromUtc, toUtc, cursor, size, ct));
-});
+})
+    .WithName("ListMatches")
+    .WithTags("Matches")
+    .WithSummary("List matches")
+    .WithDescription("Returns matches ordered by UTC kickoff and ID. Supports season, team, status, and half-open kickoff-range filters.")
+    .Produces<Page<MatchDto>>(StatusCodes.Status200OK)
+    .ProducesProblem(StatusCodes.Status400BadRequest);
 app.MapGet("/api/v1/matches/{id:guid}", async (Guid id, IFootballQueries queries, CancellationToken ct) =>
 {
     var match = await queries.Match(id, ct);
     return match is null
         ? Results.Problem(statusCode: 404, title: "Match not found", detail: $"No match exists with ID '{id}'.")
         : Results.Ok(match);
-});
+})
+    .WithName("GetMatchById")
+    .WithTags("Matches")
+    .WithSummary("Get a match by ID")
+    .WithDescription("Returns a match with canonical home and away teams and an optional score, or 404 when absent.")
+    .Produces<MatchDto>(StatusCodes.Status200OK)
+    .ProducesProblem(StatusCodes.Status404NotFound);
 app.Run();
 
 internal static class ApiQueryParsing
