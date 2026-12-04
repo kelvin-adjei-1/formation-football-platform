@@ -22,10 +22,12 @@ public sealed class FootballDbContext(DbContextOptions<FootballDbContext> option
         model.Entity<Competition>().Property(x => x.Gender).HasMaxLength(20);
         model.Entity<Competition>().Property(x => x.IsActive).HasDefaultValue(true);
         model.Entity<Competition>().HasIndex(x => new { x.CountryCode, x.Type, x.IsActive });
+        model.Entity<Competition>().HasIndex(x => new { x.Name, x.Id });
         model.Entity<Season>().Property(x => x.Name).HasMaxLength(100);
         model.Entity<Season>().Property(x => x.Status).HasMaxLength(20).HasDefaultValue(SeasonStatus.Active);
         model.Entity<Season>().HasOne<Competition>().WithMany().HasForeignKey(x => x.CompetitionId).OnDelete(DeleteBehavior.Restrict);
         model.Entity<Season>().HasIndex(x => new { x.CompetitionId, x.Name }).IsUnique();
+        model.Entity<Season>().HasIndex(x => new { x.CompetitionId, x.Status, x.StartDate, x.Id });
         model.Entity<Season>().ToTable(t =>
         {
             t.HasCheckConstraint("ck_season_dates", "\"StartDate\" <= \"EndDate\"");
@@ -38,12 +40,15 @@ public sealed class FootballDbContext(DbContextOptions<FootballDbContext> option
         model.Entity<Team>().Property(x => x.ShortName).HasMaxLength(100);
         model.Entity<Team>().Property(x => x.CountryCode).HasMaxLength(2);
         model.Entity<Team>().HasIndex(x => x.NormalizedName);
+        model.Entity<Team>().HasIndex(x => new { x.Name, x.Id });
+        model.Entity<Team>().HasIndex(x => new { x.CountryCode, x.Name, x.Id });
         model.Entity<Player>().Property(x => x.DisplayName).HasMaxLength(200);
         model.Entity<Player>().Property(x => x.NormalizedDisplayName).HasComputedColumnSql("lower(btrim(\"DisplayName\"))", stored: true);
         model.Entity<Player>().Property(x => x.FirstName).HasMaxLength(100);
         model.Entity<Player>().Property(x => x.LastName).HasMaxLength(100);
         model.Entity<Player>().Property(x => x.NationalityCode).HasMaxLength(2);
         model.Entity<Player>().HasIndex(x => x.NormalizedDisplayName);
+        model.Entity<Player>().HasIndex(x => new { x.DisplayName, x.Id });
         model.Entity<TeamSeason>().HasKey(x => new { x.TeamId, x.SeasonId });
         model.Entity<TeamSeason>().Property(x => x.ParticipationState).HasMaxLength(20);
         model.Entity<TeamSeason>().HasOne<Team>().WithMany().HasForeignKey(x => x.TeamId).OnDelete(DeleteBehavior.Restrict);

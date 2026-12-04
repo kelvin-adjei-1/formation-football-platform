@@ -238,6 +238,13 @@ public sealed class PostgresIntegrationTests
         var otherCompetitionTeams = await queries.Teams(null, otherCompetition.Id, null, null, null, 10, CancellationToken.None);
         Assert.Equal(new[] { charlie.Id, delta.Id }, otherCompetitionTeams.Items.Select(x => x.Id));
 
+        var teamDetail = await queries.Team(alpha.Id, CancellationToken.None);
+        Assert.NotNull(teamDetail);
+        Assert.Equal("Alpha FC", teamDetail.Name);
+        Assert.Equal("Alpha", teamDetail.ShortName);
+        Assert.Equal("GB", teamDetail.CountryCode);
+        Assert.Null(await queries.Team(Guid.NewGuid(), CancellationToken.None));
+
         Assert.Throws<ArgumentException>(() => CatalogCursor.DecodeCompetition(firstPage.NextCursor!));
     }
 
@@ -278,6 +285,14 @@ public sealed class PostgresIntegrationTests
 
         var emptySearch = await queries.Players("not-a-player", null, 10, CancellationToken.None);
         Assert.Empty(emptySearch.Items);
+        var playerDetail = await queries.Player(firstId, CancellationToken.None);
+        Assert.NotNull(playerDetail);
+        Assert.Equal("Alex Example", playerDetail.DisplayName);
+        Assert.Equal("Alex", playerDetail.FirstName);
+        Assert.Equal("Example", playerDetail.LastName);
+        Assert.Equal(new DateOnly(2000, 1, 2), playerDetail.BirthDate);
+        Assert.Equal("GB", playerDetail.NationalityCode);
+        Assert.Null(await queries.Player(Guid.NewGuid(), CancellationToken.None));
         Assert.Throws<ArgumentException>(() => CatalogCursor.DecodeTeam(firstPage.NextCursor!));
     }
 

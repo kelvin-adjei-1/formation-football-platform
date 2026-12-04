@@ -1,0 +1,38 @@
+<div class="detail-shell">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="masthead">
+    <a class="brand" routerLink="/" aria-label="Formation Football Platform home">
+      <span class="mark">F</span><span>FORMATION <small>FOOTBALL PLATFORM</small></span>
+    </a>
+    <span class="tag">TEAM DIRECTORY</span>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <a class="back-link" routerLink="/teams" queryParamsHandling="preserve">← Back to teams</a>
+    <section aria-labelledby="team-heading">
+      <p class="eyebrow">TEAM PROFILE</p>
+      @if (loading()) {
+        <div class="state" role="status">Loading team profile…</div>
+      } @else if (error() === 'not-found') {
+        <div class="state" role="alert">This team could not be found.</div>
+      } @else if (error() === 'unavailable') {
+        <p class="notice" role="alert">Team details are unavailable. <button type="button" (click)="retry()">Try again</button></p>
+      } @else if (team(); as team) {
+        <h1 id="team-heading">{{ team.name }}</h1>
+        <article class="profile-card">
+          <dl>
+            @if (team.shortName) {
+              <div><dt>Short name</dt><dd>{{ team.shortName }}</dd></div>
+            }
+            @if (team.countryCode) {
+              <div><dt>Country</dt><dd>{{ team.countryCode }}</dd></div>
+            }
+          </dl>
+          @if (!team.shortName && !team.countryCode) {
+            <p class="state">No additional profile information is available.</p>
+          }
+        </article>
+      }
+    </section>
+  </main>
+  <footer><span>FORMATION FOOTBALL PLATFORM</span><span>SYNTHETIC DEMO DATA</span></footer>
+</div>

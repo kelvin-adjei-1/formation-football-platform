@@ -1,0 +1,17 @@
+@baseUrl = http://localhost:5186
+
+### Get the synthetic demo player
+GET {{baseUrl}}/api/v1/players/50000000-0000-0000-0000-000000000001
+Accept: application/json
+
+### Player not found
+GET {{baseUrl}}/api/v1/players/ffffffff-ffff-ffff-ffff-ffffffffffff
+Accept: application/json
+
+### Get a synthetic demo team
+GET {{baseUrl}}/api/v1/teams/30000000-0000-0000-0000-000000000001
+Accept: application/json
+
+### Team not found
+GET {{baseUrl}}/api/v1/teams/ffffffff-ffff-ffff-ffff-ffffffffffff
+Accept: application/json

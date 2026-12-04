@@ -1,0 +1,33 @@
+:host { display: block; min-height: 100vh; color: #1b3024; }
+.detail-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.masthead { background: #10251e; color: #fff; padding: 22px clamp(24px, 6vw, 88px); display: flex; justify-content: space-between; align-items: center; }
+.brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; font-size: 15px; font-weight: 800; letter-spacing: .12em; }
+.brand small { display: block; color: #a0b7a9; font-size: 8px; letter-spacing: .18em; margin-top: 3px; }
+.mark { background: #c9ef74; color: #10251e; width: 35px; height: 35px; display: grid; place-items: center; font-size: 22px; border-radius: 6px; }
+.tag { color: #a0b7a9; font-size: 10px; font-weight: 700; letter-spacing: .15em; }
+main { width: min(100% - 48px, 900px); margin: 48px auto auto; }
+.back-link { color: #315d3b; font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.eyebrow { margin-top: 42px; color: #517b42; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+h1 { margin: 8px 0 24px; font-size: clamp(32px, 5vw, 48px); letter-spacing: -.04em; }
+.profile-card, .state { border: 1px solid #dce5da; background: #fff; }
+.profile-card { padding: clamp(24px, 5vw, 48px); }
+dl { margin: 0; }
+dl > div { display: grid; grid-template-columns: minmax(120px, .4fr) 1fr; gap: 20px; padding: 16px 0; border-bottom: 1px solid #e3eae1; }
+dl > div:last-child { border-bottom: 0; }
+dt { color: #52665a; font-size: 13px; font-weight: 700; }
+dd { margin: 0; }
+.state { padding: 40px 20px; text-align: center; color: #52665a; }
+.notice { background: #fff3e4; color: #693e10; padding: 16px; line-height: 1.5; }
+.notice button { border: 0; background: transparent; color: #583300; cursor: pointer; font: inherit; font-weight: 700; text-decoration: underline; }
+.back-link:focus-visible, button:focus-visible { outline: 3px solid #668b3d; outline-offset: 3px; }
+footer { margin-top: auto; display: flex; justify-content: space-between; gap: 20px; padding: 26px clamp(24px, 6vw, 88px); background: #10251e; color: #b6cabc; font-size: 10px; letter-spacing: .08em; }
+@media (max-width: 600px) {
+  .tag { display: none; }
+  dl > div { grid-template-columns: 1fr; gap: 6px; }
+  footer { flex-direction: column; }
+  .masthead { padding-inline: 20px; }
+  main { width: min(100% - 32px, 900px); margin-top: 32px; }
+  .back-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .profile-card { padding-inline: 16px; }
+  .notice button { min-height: 44px; }
+}

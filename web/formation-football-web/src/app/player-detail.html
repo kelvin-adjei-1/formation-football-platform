@@ -1,0 +1,41 @@
+<div class="detail-shell">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="masthead">
+    <a class="brand" routerLink="/" aria-label="Formation Football Platform home">
+      <span class="mark">F</span><span>FORMATION <small>FOOTBALL PLATFORM</small></span>
+    </a>
+    <span class="tag">PLAYER DIRECTORY</span>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <a class="back-link" routerLink="/" queryParamsHandling="preserve">← Back to player search</a>
+    <section aria-labelledby="player-heading">
+      <p class="eyebrow">PLAYER PROFILE</p>
+      @if (loading()) {
+        <div class="state" role="status">Loading player profile…</div>
+      } @else if (error() === 'not-found') {
+        <div class="state" role="alert">This player could not be found.</div>
+      } @else if (error() === 'unavailable') {
+        <p class="notice" role="alert">Player details are unavailable. <button type="button" (click)="retry()">Try again</button></p>
+      } @else if (player(); as player) {
+        <h1 id="player-heading">{{ player.displayName }}</h1>
+        <article class="profile-card">
+          <dl>
+            @if (player.firstName || player.lastName) {
+              <div><dt>Name</dt><dd>{{ player.firstName || '' }} {{ player.lastName || '' }}</dd></div>
+            }
+            @if (player.birthDate) {
+              <div><dt>Date of birth</dt><dd>{{ player.birthDate }}</dd></div>
+            }
+            @if (player.nationalityCode) {
+              <div><dt>Nationality</dt><dd>{{ player.nationalityCode }}</dd></div>
+            }
+          </dl>
+          @if (!player.firstName && !player.lastName && !player.birthDate && !player.nationalityCode) {
+            <p class="state">No additional profile information is available.</p>
+          }
+        </article>
+      }
+    </section>
+  </main>
+  <footer><span>FORMATION FOOTBALL PLATFORM</span><span>SYNTHETIC DEMO DATA</span></footer>
+</div>

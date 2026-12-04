@@ -1,13 +1,18 @@
 <div class="shell">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="masthead">
     <div class="brand"><span class="mark">F</span><span>FORMATION <small>FOOTBALL PLATFORM</small></span></div>
     <span class="tag">FOUNDATION / VOLUME 01</span>
   </header>
-  <main>
+  <main id="main-content" tabindex="-1">
     <section class="hero">
       <p class="eyebrow"><span></span> THE MATCH CENTRE</p>
       <h1>Football, in focus.</h1>
       <p>A clearer view of the competitions, seasons and fixtures that make up the game.</p>
+      <nav class="directory-links" aria-label="Football directories">
+        <a class="catalog-link" routerLink="/competitions">Browse competitions</a>
+        <a class="catalog-link" routerLink="/teams">Browse teams</a>
+      </nav>
       <div class="demo-note">SYNTHETIC DEMO DATA <span>·</span> No live scores</div>
     </section>
 
@@ -19,10 +24,10 @@
       <div class="filters">
         <div class="field">
           <label for="competition">Competition</label>
-          <select #competitionFilter id="competition" [value]="selectedCompetition" (change)="changeCompetition(competitionFilter.value)">
+          <select #competitionFilter id="competition" (change)="changeCompetition(competitionFilter.value)">
             <option value="">All competitions</option>
             @for (competition of competitions(); track competition.id) {
-              <option [value]="competition.id">{{ competition.name }}</option>
+              <option [value]="competition.id" [selected]="competition.id === selectedCompetition">{{ competition.name }}</option>
             }
           </select>
           @if (nextCompetitionCursor()) {
@@ -36,10 +41,10 @@
         </div>
         <div class="field">
           <label for="season">Season</label>
-          <select #seasonFilter id="season" [value]="selectedSeason" [disabled]="seasonsLoading() || seasonsError()" (change)="changeSeason(seasonFilter.value)">
+          <select #seasonFilter id="season" [disabled]="seasonsLoading() || seasonsError()" (change)="changeSeason(seasonFilter.value)">
             <option value="">All seasons</option>
             @for (season of seasons(); track season.id) {
-              <option [value]="season.id">{{ season.name }}</option>
+              <option [value]="season.id" [selected]="season.id === selectedSeason">{{ season.name }}</option>
             }
           </select>
           @if (nextSeasonsCursor()) {
@@ -76,6 +81,16 @@
                 <div class="match-meta"><span>{{ match.kickoffUtc | date:'EEE, d MMM y' }}</span><span>{{ match.kickoffUtc | date:'shortTime' }}</span></div>
                 <div class="clubs"><strong>{{ match.home.name }}</strong><span class="score">{{ match.score ? match.score.home + ' – ' + match.score.away : 'vs' }}</span><strong>{{ match.away.name }}</strong></div>
                 <span class="status">{{ match.status }}</span>
+                <a
+                  class="match-detail-link"
+                  [routerLink]="['/matches', match.id]"
+                  [queryParams]="{
+                    competitionId: selectedCompetition || null,
+                    seasonId: selectedSeason || null,
+                    player: playerQuery.trim() || null
+                  }"
+                  [attr.aria-label]="'View details for ' + match.home.name + ' versus ' + match.away.name"
+                >Match details</a>
               </article>
             }
           </div>
@@ -86,6 +101,64 @@
         @if (nextCursor() && !matchesError()) {
           <button class="more" [disabled]="loading()" (click)="loadMatches(nextCursor())">{{ loading() ? 'Loading…' : 'Load more fixtures' }}</button>
         }
+      }
+    </section>
+
+    <section class="content players-section" aria-labelledby="players-heading">
+      <div class="section-header">
+        <div><p class="eyebrow dark">PLAYER DIRECTORY</p><h2 id="players-heading">Find a player</h2></div>
+        <p>Search the available player profiles.</p>
+      </div>
+      <div class="player-search">
+        <label for="player-search">Player name</label>
+        <input
+          #playerSearch
+          id="player-search"
+          type="search"
+          autocomplete="off"
+          placeholder="Search by name"
+          [value]="playerQuery"
+          (input)="searchPlayers(playerSearch.value)"
+        />
+      </div>
+      @if (playersLoading() && players().length === 0) {
+        <div class="state" role="status">Searching players…</div>
+      }
+      @if (playersError()) {
+        <p class="notice" role="alert">Players could not be loaded. <button (click)="retryPlayers()">Try again</button></p>
+      }
+      @if (playersMoreError()) {
+        <p class="notice" role="alert">More players could not be loaded. <button (click)="retryPlayers()">Try again</button></p>
+      }
+      @if (!playersLoading() && !playersError() && playerQuery.trim() && players().length === 0) {
+        <div class="state">No players found for this search.</div>
+      }
+      @if (players().length > 0) {
+        <ul class="player-list" aria-label="Player search results">
+          @for (player of players(); track player.id) {
+            <li class="player">
+              <strong>
+                <a
+                  class="match-detail-link"
+                  [routerLink]="['/players', player.id]"
+                  [queryParams]="{
+                    competitionId: selectedCompetition || null,
+                    seasonId: selectedSeason || null,
+                    player: playerQuery.trim() || null
+                  }"
+                >{{ player.displayName }}</a>
+              </strong>
+              @if (player.nationalityCode || player.birthDate) {
+                <span>{{ player.nationalityCode || 'Nationality unknown' }}@if (player.birthDate) { · {{ player.birthDate }} }</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+      @if (nextPlayerCursor() && !playersMoreError()) {
+        <button class="more" type="button" [disabled]="playersMoreLoading()" (click)="loadMorePlayers()">
+          {{ playersMoreLoading() ? 'Loading…' : 'Load more players' }}
+        </button>
       }
     </section>
   </main>
