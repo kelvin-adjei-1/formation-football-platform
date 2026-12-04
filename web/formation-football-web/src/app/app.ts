@@ -1,11 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 interface Competition { id: string; name: string; countryCode: string; type: string | null; isActive: boolean }
 interface Season { id: string; competitionId: string; name: string; status: string; startDate: string; endDate: string }
 interface Team { id: string; name: string }
+interface Player { id: string; displayName: string; firstName: string | null; lastName: string | null; birthDate: string | null; nationalityCode: string | null }
 interface Match {
   id: string; seasonId: string; kickoffUtc: string; status: string;
   home: Team; away: Team; score: { home: number; away: number } | null;
@@ -13,21 +15,28 @@ interface Match {
 interface Page<T> { items: T[]; nextCursor: string | null }
 
 @Component({
-  selector: 'app-root',
-  imports: [DatePipe],
+  selector: 'app-match-centre',
+  imports: [DatePipe, RouterLink],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App implements OnInit, OnDestroy {
+export class MatchCentre implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private competitionsRequest?: Subscription;
   private seasonsRequest?: Subscription;
   private matchesRequest?: Subscription;
+  private playersRequest?: Subscription;
+  private routeRequest?: Subscription;
+  private playerSearchTimeout?: ReturnType<typeof setTimeout>;
   protected readonly competitions = signal<Competition[]>([]);
   protected readonly nextCompetitionCursor = signal<string | null>(null);
   protected readonly seasons = signal<Season[]>([]);
   protected readonly nextSeasonsCursor = signal<string | null>(null);
   protected readonly matches = signal<Match[]>([]);
+  protected readonly players = signal<Player[]>([]);
+  protected readonly nextPlayerCursor = signal<string | null>(null);
   protected readonly nextCursor = signal<string | null>(null);
   protected readonly loading = signal(false);
   protected readonly catalogError = signal(false);
@@ -38,20 +47,45 @@ export class App implements OnInit, OnDestroy {
   protected readonly seasonsMoreLoading = signal(false);
   protected readonly seasonsMoreError = signal(false);
   protected readonly matchesError = signal(false);
+  protected readonly playersLoading = signal(false);
+  protected readonly playersError = signal(false);
+  protected readonly playersMoreLoading = signal(false);
+  protected readonly playersMoreError = signal(false);
+  protected playerQuery = '';
   protected selectedCompetition = '';
   protected selectedSeason = '';
   private failedCursor: string | null = null;
 
   ngOnInit(): void {
+    const queryParams = this.route.snapshot.queryParamMap;
+    this.selectedCompetition = queryParams.get('competitionId') ?? '';
+    this.selectedSeason = queryParams.get('seasonId') ?? '';
+    const playerQuery = queryParams.get('player') ?? '';
+
     this.loadCompetitions();
     this.loadSeasons();
     this.loadMatches();
+    if (playerQuery.trim()) this.searchPlayers(playerQuery, false);
+
+    this.routeRequest = this.route.queryParamMap.subscribe(params => {
+      const competitionId = params.get('competitionId') ?? '';
+      const seasonId = params.get('seasonId') ?? '';
+      if (competitionId !== this.selectedCompetition || seasonId !== this.selectedSeason) {
+        this.applyRouteFilters(competitionId, seasonId);
+      }
+
+      const search = params.get('player') ?? '';
+      if (search !== this.playerQuery) this.searchPlayers(search, false);
+    });
   }
 
   ngOnDestroy(): void {
     this.competitionsRequest?.unsubscribe();
     this.seasonsRequest?.unsubscribe();
     this.matchesRequest?.unsubscribe();
+    this.playersRequest?.unsubscribe();
+    this.routeRequest?.unsubscribe();
+    if (this.playerSearchTimeout) clearTimeout(this.playerSearchTimeout);
   }
 
   protected loadCompetitions(): void {
@@ -144,6 +178,7 @@ export class App implements OnInit, OnDestroy {
     this.matchesError.set(false);
     if (!value) this.loadMatches();
     else this.loading.set(false);
+    this.updateUrl({ competitionId: value || null, seasonId: null });
   }
 
   protected changeSeason(value: string): void {
@@ -156,6 +191,29 @@ export class App implements OnInit, OnDestroy {
       this.loading.set(false);
       this.matchesError.set(false);
     }
+    this.updateUrl({ seasonId: value || null });
+  }
+
+  private applyRouteFilters(competitionId: string, seasonId: string): void {
+    this.selectedCompetition = competitionId;
+    this.selectedSeason = seasonId;
+    this.seasons.set([]);
+    this.loadSeasons();
+    this.matchesRequest?.unsubscribe();
+    this.matches.set([]);
+    this.nextCursor.set(null);
+    this.matchesError.set(false);
+    if (seasonId || !competitionId) this.loadMatches();
+    else this.loading.set(false);
+  }
+
+  private updateUrl(queryParams: { competitionId?: string | null; seasonId?: string | null; player?: string | null }, replaceUrl = false): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams,
+      queryParamsHandling: 'merge',
+      replaceUrl,
+    });
   }
 
   protected loadMatches(cursor: string | null = null): void {
@@ -177,4 +235,75 @@ export class App implements OnInit, OnDestroy {
   }
 
   protected retryMatches(): void { this.loadMatches(this.failedCursor); }
+
+  protected searchPlayers(value: string, updateUrl = true): void {
+    this.playerQuery = value;
+    if (updateUrl) this.updateUrl({ player: value.trim() || null }, true);
+    if (this.playerSearchTimeout) clearTimeout(this.playerSearchTimeout);
+    this.playerSearchTimeout = undefined;
+    this.playersRequest?.unsubscribe();
+    this.playersRequest = undefined;
+    this.players.set([]);
+    this.nextPlayerCursor.set(null);
+    this.playersError.set(false);
+    this.playersMoreError.set(false);
+    this.playersMoreLoading.set(false);
+
+    if (!value.trim()) {
+      this.playersLoading.set(false);
+      return;
+    }
+
+    this.playersLoading.set(true);
+    this.playerSearchTimeout = setTimeout(() => {
+      this.playerSearchTimeout = undefined;
+      this.loadPlayers();
+    }, 300);
+  }
+
+  protected loadMorePlayers(): void {
+    const cursor = this.nextPlayerCursor();
+    if (!cursor || this.playersMoreLoading()) return;
+
+    this.playersMoreLoading.set(true);
+    this.playersMoreError.set(false);
+    this.requestPlayers(cursor);
+  }
+
+  protected retryPlayers(): void {
+    if (this.playersMoreError()) {
+      this.loadMorePlayers();
+      return;
+    }
+    if (this.playerQuery.trim()) this.loadPlayers();
+  }
+
+  private loadPlayers(): void {
+    this.playersLoading.set(true);
+    this.playersError.set(false);
+    this.requestPlayers();
+  }
+
+  private requestPlayers(cursor?: string): void {
+    let params = new HttpParams().set('pageSize', '20');
+    const query = this.playerQuery.trim();
+    if (query) params = params.set('q', query);
+    if (cursor) params = params.set('cursor', cursor);
+
+    this.playersRequest?.unsubscribe();
+    this.playersRequest = this.http.get<Page<Player>>('/api/v1/players', { params }).subscribe({
+      next: (page) => {
+        this.players.set(cursor ? [...this.players(), ...page.items] : page.items);
+        this.nextPlayerCursor.set(page.nextCursor);
+        this.playersLoading.set(false);
+        this.playersMoreLoading.set(false);
+      },
+      error: () => {
+        if (cursor) this.playersMoreError.set(true);
+        else this.playersError.set(true);
+        this.playersLoading.set(false);
+        this.playersMoreLoading.set(false);
+      },
+    });
+  }
 }

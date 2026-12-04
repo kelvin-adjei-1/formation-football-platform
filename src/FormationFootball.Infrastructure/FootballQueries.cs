@@ -106,6 +106,12 @@ public sealed class FootballQueries(FootballDbContext db) : IFootballQueries
         return new Page<TeamCatalogDto>(rows, hasMore ? CatalogCursor.EncodeTeam(rows[^1].Name, rows[^1].Id) : null);
     }
 
+    public Task<TeamDetailDto?> Team(Guid id, CancellationToken ct) =>
+        db.Teams.AsNoTracking()
+            .Where(x => x.Id == id)
+            .Select(x => new TeamDetailDto(x.Id, x.Name, x.ShortName, x.CountryCode))
+            .SingleOrDefaultAsync(ct);
+
     public async Task<Page<PlayerCatalogDto>> Players(
         string? search,
         string? cursor,
@@ -133,6 +139,13 @@ public sealed class FootballQueries(FootballDbContext db) : IFootballQueries
             rows,
             hasMore ? CatalogCursor.EncodePlayer(rows[^1].DisplayName, rows[^1].Id) : null);
     }
+
+    public Task<PlayerDetailDto?> Player(Guid id, CancellationToken ct) =>
+        db.Players.AsNoTracking()
+            .Where(x => x.Id == id)
+            .Select(x => new PlayerDetailDto(
+                x.Id, x.DisplayName, x.FirstName, x.LastName, x.BirthDate, x.NationalityCode))
+            .SingleOrDefaultAsync(ct);
 
     public async Task<Page<MatchDto>> Matches(
         Guid? seasonId,

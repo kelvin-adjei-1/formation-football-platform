@@ -1,0 +1,56 @@
+<div class="page-shell">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="masthead">
+    <a class="brand" routerLink="/" aria-label="Formation Football Platform home">
+      <span class="mark">F</span><span>FORMATION <small>FOOTBALL PLATFORM</small></span>
+    </a>
+    <span class="tag">COMPETITION DIRECTORY</span>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <a class="back-link" routerLink="/competitions">← Back to competitions</a>
+    <section aria-labelledby="competition-heading">
+      <p class="eyebrow">COMPETITION / SEASONS</p>
+      @if (loading()) {
+        <div class="state" role="status">Loading competition…</div>
+      } @else if (error() === 'not-found') {
+        <div class="state" role="alert">This competition could not be found.</div>
+      } @else if (error() === 'unavailable') {
+        <p class="notice" role="alert">Competition details are unavailable. <button type="button" (click)="retry()">Try again</button></p>
+      } @else if (competition(); as competition) {
+        <h1 id="competition-heading">{{ competition.name }}</h1>
+        <p class="intro">{{ competition.countryCode }} · {{ competition.type || 'Type not specified' }} · {{ competition.isActive ? 'Active' : 'Inactive' }}</p>
+        <h2>Seasons</h2>
+        @if (seasonsLoading()) {
+          <div class="state" role="status">Loading seasons…</div>
+        } @else if (seasonsError()) {
+          <p class="notice" role="alert">Seasons could not be loaded. <button type="button" (click)="retrySeasons()">Try again</button></p>
+        } @else if (seasons().length === 0) {
+          <div class="state">No seasons found for this competition.</div>
+        } @else {
+          <ul class="catalog-list" aria-label="Competition seasons">
+            @for (season of seasons(); track season.id) {
+              <li>
+                <a class="catalog-card" routerLink="/" [queryParams]="{ competitionId: competition.id, seasonId: season.id }">
+                  <span>
+                    <strong>{{ season.name }}</strong>
+                    <span class="meta">{{ season.startDate }} – {{ season.endDate }}</span>
+                  </span>
+                  <span class="state-label">{{ season.status }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+          @if (moreError()) {
+            <p class="notice" role="alert">More seasons could not be loaded. <button type="button" (click)="retrySeasons()">Try again</button></p>
+          }
+          @if (nextCursor() && !moreError()) {
+            <button class="more" type="button" [disabled]="moreLoading()" (click)="loadMoreSeasons()">
+              {{ moreLoading() ? 'Loading…' : 'Load more seasons' }}
+            </button>
+          }
+        }
+      }
+    </section>
+  </main>
+  <footer><span>FORMATION FOOTBALL PLATFORM</span><span>SYNTHETIC DEMO DATA</span></footer>
+</div>

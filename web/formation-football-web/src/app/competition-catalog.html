@@ -1,0 +1,47 @@
+<div class="page-shell">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="masthead">
+    <a class="brand" routerLink="/" aria-label="Formation Football Platform home">
+      <span class="mark">F</span><span>FORMATION <small>FOOTBALL PLATFORM</small></span>
+    </a>
+    <span class="tag">COMPETITION DIRECTORY</span>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <a class="back-link" routerLink="/">← Back to match centre</a>
+    <section aria-labelledby="catalog-heading">
+      <p class="eyebrow">EXPLORE THE GAME</p>
+      <h1 id="catalog-heading">Competitions</h1>
+      <p class="intro">Browse the available competitions and their seasons.</p>
+      @if (loading()) {
+        <div class="state" role="status">Loading competitions…</div>
+      } @else if (error()) {
+        <p class="notice" role="alert">Competitions are unavailable. <button type="button" (click)="loadCompetitions()">Try again</button></p>
+      } @else if (competitions().length === 0) {
+        <div class="state">No competitions found.</div>
+      } @else {
+        <ul class="catalog-list" aria-label="Competition directory">
+          @for (competition of competitions(); track competition.id) {
+            <li>
+              <a class="catalog-card" [routerLink]="['/competitions', competition.id]">
+                <span>
+                  <strong>{{ competition.name }}</strong>
+                  <span class="meta">{{ competition.countryCode }} · {{ competition.type || 'Type not specified' }}</span>
+                </span>
+                <span class="state-label">{{ competition.isActive ? 'Active' : 'Inactive' }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+        @if (moreError()) {
+          <p class="notice" role="alert">More competitions could not be loaded. <button type="button" (click)="loadMore()">Try again</button></p>
+        }
+        @if (nextCursor() && !moreError()) {
+          <button class="more" type="button" [disabled]="moreLoading()" (click)="loadMore()">
+            {{ moreLoading() ? 'Loading…' : 'Load more competitions' }}
+          </button>
+        }
+      }
+    </section>
+  </main>
+  <footer><span>FORMATION FOOTBALL PLATFORM</span><span>SYNTHETIC DEMO DATA</span></footer>
+</div>
