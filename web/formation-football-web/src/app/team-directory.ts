@@ -2,6 +2,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { TeamImage } from './team-image';
+import { SiteFooter } from './site-footer';
 
 interface Competition {
   id: string;
@@ -28,7 +30,7 @@ interface Page<T> {
 
 @Component({
   selector: 'app-team-directory',
-  imports: [RouterLink],
+  imports: [RouterLink, TeamImage, SiteFooter],
   templateUrl: './team-directory.html',
   styleUrl: './team-directory.css',
 })

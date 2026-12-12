@@ -3,22 +3,24 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { TeamImage } from './team-image';
+import { SiteFooter } from './site-footer';
 
-interface Competition { id: string; name: string; countryCode: string; type: string | null; isActive: boolean }
+interface Competition { id: string; name: string; countryCode: string; type: string | null; isActive: boolean | null }
 interface Season { id: string; competitionId: string; name: string; status: string; startDate: string; endDate: string }
-interface Team { id: string; name: string }
+interface Team { id: string; name: string; countryCode: string | null }
 interface Player { id: string; displayName: string; firstName: string | null; lastName: string | null; birthDate: string | null; nationalityCode: string | null }
 interface Match {
-  id: string; seasonId: string; kickoffUtc: string; status: string;
+  id: string; seasonId: string; kickoffUtc: string | null; kickoffLocalDate: string | null; kickoffLocalTime: string | null; status: string;
   home: Team; away: Team; score: { home: number; away: number } | null;
 }
 interface Page<T> { items: T[]; nextCursor: string | null }
 
 @Component({
   selector: 'app-match-centre',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, TeamImage, SiteFooter],
   templateUrl: './app.html',
-  styleUrl: './app.css',
+  styleUrls: ['./app.css', './app-hero.css'],
 })
 export class MatchCentre implements OnInit, OnDestroy {
   private readonly http = inject(HttpClient);
@@ -179,6 +181,10 @@ export class MatchCentre implements OnInit, OnDestroy {
     if (!value) this.loadMatches();
     else this.loading.set(false);
     this.updateUrl({ competitionId: value || null, seasonId: null });
+  }
+
+  protected clearFilters(): void {
+    this.changeCompetition('');
   }
 
   protected changeSeason(value: string): void {

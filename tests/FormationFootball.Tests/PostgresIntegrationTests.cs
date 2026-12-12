@@ -1,11 +1,13 @@
 using FormationFootball.Application;
 using FormationFootball.Domain;
 using FormationFootball.Infrastructure;
+using FormationFootball.Ingestion.Worker;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql;
-using System.Diagnostics;
+using System.Net;
+using System.Text.Json;
 
 namespace FormationFootball.Tests;
 
@@ -310,7 +312,7 @@ public sealed class PostgresIntegrationTests
             Id = Guid.NewGuid(), CompetitionId = competition.Id, Name = "2026",
             StartDate = new DateOnly(2026, 1, 1), EndDate = new DateOnly(2026, 12, 31)
         };
-        var home = new Team { Id = Guid.NewGuid(), Name = "Home" };
+        var home = new Team { Id = Guid.NewGuid(), Name = "Home", CountryCode = "GB" };
         var away = new Team { Id = Guid.NewGuid(), Name = "Away" };
         var other = new Team { Id = Guid.NewGuid(), Name = "Other" };
         var kickoff = new DateTime(2026, 12, 1, 19, 0, 0, DateTimeKind.Utc);
@@ -339,14 +341,19 @@ public sealed class PostgresIntegrationTests
         Assert.Equal(season.Id, result.SeasonId);
         Assert.Equal(kickoff, result.KickoffUtc);
         Assert.Equal(MatchStatus.Finished, result.Status);
-        Assert.Equal(new TeamDto(home.Id, home.Name), result.Home);
-        Assert.Equal(new TeamDto(away.Id, away.Name), result.Away);
+        Assert.Equal(new TeamDto(home.Id, home.Name, "GB"), result.Home);
+        Assert.Equal(new TeamDto(away.Id, away.Name, null), result.Away);
         Assert.Equal(new ScoreDto(2, 1), result.Score);
         Assert.Null(await queries.Match(Guid.NewGuid(), CancellationToken.None));
 
         var finishedForHome = await queries.Matches(
             season.Id, home.Id, MatchStatus.Finished, null, null, null, 20, CancellationToken.None);
-        Assert.Equal(match.Id, Assert.Single(finishedForHome.Items).Id);
+        var listedMatch = Assert.Single(finishedForHome.Items);
+        Assert.Equal(match.Id, listedMatch.Id);
+        Assert.Equal("GB", listedMatch.Home.CountryCode);
+        var matchDetail = await queries.MatchDetail(match.Id, CancellationToken.None);
+        Assert.NotNull(matchDetail);
+        Assert.Equal("GB", matchDetail.Home.CountryCode);
         var scheduledForOther = await queries.Matches(
             season.Id, other.Id, MatchStatus.Scheduled, null, null, null, 20, CancellationToken.None);
         Assert.Equal(upcomingMatch.Id, Assert.Single(scheduledForOther.Items).Id);
@@ -469,21 +476,94 @@ public sealed class PostgresIntegrationTests
 
     [Fact]
     [Trait("Category", "Integration")]
-    public async Task DemoLoaderCanBeReplayedWithoutDuplicates()
+    public async Task StatsBombImportResumesAndKeepsSeasonsWithSharedSourceIdsSeparate()
     {
         await using var database = await TestSchema.CreateAsync();
         await using var db = database.CreateContext();
         await db.Database.MigrateAsync();
-        await database.RunDemoLoaderAsync();
-        await database.RunDemoLoaderAsync();
+        var handler = new StatsBombTestHandler { FailSecondMatch = true };
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://example.test/") };
+        var importer = new StatsBombOpenDataImporter(db, http);
 
-        Assert.Equal(1, await db.Competitions.CountAsync());
-        Assert.Equal(1, await db.Seasons.CountAsync());
-        Assert.Equal(2, await db.Teams.CountAsync());
-        Assert.Equal(1, await db.Players.CountAsync());
-        Assert.Equal(2, await db.TeamSeasons.CountAsync());
-        Assert.Equal(1, await db.Matches.CountAsync());
-        Assert.Equal(6, await db.ExternalIdentities.CountAsync());
+        await Assert.ThrowsAsync<HttpRequestException>(() => importer.ImportAllAsync(false, null, CancellationToken.None));
+        Assert.Equal(2, await db.Competitions.CountAsync());
+        Assert.Equal(2, await db.Seasons.CountAsync());
+        Assert.Equal(2, await db.Matches.CountAsync());
+        Assert.Equal("ZZ", (await db.Competitions.SingleAsync(x => x.Name == "League")).CountryCode);
+        Assert.Equal(1, await db.StatsBombMatchData.CountAsync());
+        Assert.Equal(1, await db.MatchEvents.CountAsync());
+
+        handler.FailSecondMatch = false;
+        var result = await importer.ImportAllAsync(false, null, CancellationToken.None);
+        Assert.Equal(1, result.ImportedMatchData);
+        Assert.Equal(1, result.SkippedMatchData);
+        Assert.Equal(1, handler.FirstEventRequests);
+        Assert.Equal(2, await db.StatsBombMatchData.CountAsync());
+        Assert.Equal(2, await db.MatchEvents.CountAsync());
+        Assert.Equal(2, await db.Seasons.Select(x => x.Id).Distinct().CountAsync());
+        Assert.Contains(await db.Matches.ToListAsync(), x => x.KickoffUtc == null && x.KickoffLocalTime == null);
+        Assert.Equal("FR", (await db.Players.SingleAsync(x => x.DisplayName == "Player One")).NationalityCode);
+        Assert.Contains("\"Pass\"", (await db.StatsBombMatchData.FirstAsync()).EventsJson);
+        var queries = new FootballQueries(db);
+        var page = await queries.Matches(null, null, null, null, null, null, 1, CancellationToken.None);
+        Assert.NotNull(page.NextCursor);
+        var nextPage = await queries.Matches(null, null, null, null, null, page.NextCursor, 1, CancellationToken.None);
+        Assert.NotEqual(page.Items[0].Id, nextPage.Items[0].Id);
+        Assert.True((await queries.MatchDetail(page.Items[0].Id, CancellationToken.None))!.EventsAvailable);
+        Assert.Contains("\"Pass\"", (await queries.StatsBombEvents(page.Items[0].Id, CancellationToken.None))!);
+        var filtered = await queries.Matches(null, null, null, DateTime.UnixEpoch, null, null, 20, CancellationToken.None);
+        Assert.Empty(filtered.Items);
+
+        await importer.ImportAllAsync(true, null, CancellationToken.None);
+        Assert.Equal(2, await db.StatsBombMatchData.CountAsync());
+        Assert.Equal(2, await db.MatchEvents.CountAsync());
+    }
+
+    private sealed class StatsBombTestHandler : HttpMessageHandler
+    {
+        public bool FailSecondMatch { get; set; }
+        public int FirstEventRequests { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            if (path == "/data/events/101.json") FirstEventRequests++;
+            if (path == "/data/events/102.json" && FailSecondMatch)
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+            var json = path switch
+            {
+                "/data/competitions.json" => """
+                    [{"competition_id":43,"season_id":3,"competition_name":"Cup","country_name":"International","season_name":"2018","competition_international":true},
+                     {"competition_id":55,"season_id":3,"competition_name":"League","country_name":"Europe","season_name":"2018","competition_international":false}]
+                    """,
+                "/data/matches/43/3.json" => MatchJson(101, "18:00:00", 1, 2),
+                "/data/matches/55/3.json" => MatchJson(102, null, 3, 4),
+                "/data/lineups/101.json" => """[{"lineup":[{"player_id":10,"player_name":"Player One","country":{"name":"France"}}]}]""",
+                "/data/lineups/102.json" => """[{"lineup":[{"player_id":11,"player_name":"Player Two","country":{"name":"France"}}]}]""",
+                "/data/events/101.json" => EventsJson(1, 10, "Player One", "00000000-0000-0000-0000-000000000101"),
+                "/data/events/102.json" => EventsJson(3, 11, "Player Two", "00000000-0000-0000-0000-000000000102"),
+                _ => throw new InvalidOperationException($"Unexpected request: {path}")
+            };
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) });
+        }
+
+        private static string MatchJson(int id, string? time, int home, int away) => JsonSerializer.Serialize(new[]
+        {
+            new
+            {
+                match_id = id, match_date = "2018-06-14", kick_off = time, last_updated = "v1",
+                home_score = 1, away_score = 0,
+                home_team = new { home_team_id = home, home_team_name = $"Home {home}" },
+                away_team = new { away_team_id = away, away_team_name = $"Away {away}" }
+            }
+        });
+
+        private static string EventsJson(int team, int player, string name, string id) => JsonSerializer.Serialize(new object[]
+        {
+            new { id, period = 1, minute = 131, type = new { name = "Shot" }, shot = new { outcome = new { name = "Goal" } },
+                team = new { id = team }, player = new { id = player, name } },
+            new { id = "00000000-0000-0000-0000-000000000099", period = 1, minute = 1, type = new { name = "Pass" } }
+        });
     }
 
     private static async Task AssertPostgresError(string sqlState, Func<Task<int>> operation)
@@ -534,33 +614,6 @@ public sealed class PostgresIntegrationTests
 
         public FootballDbContext CreateContext() =>
             new(new DbContextOptionsBuilder<FootballDbContext>().UseNpgsql(connectionString).Options);
-
-        public async Task RunDemoLoaderAsync()
-        {
-            var directory = new DirectoryInfo(AppContext.BaseDirectory);
-            while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "FormationFootballPlatform.sln")))
-                directory = directory.Parent;
-            if (directory is null)
-                throw new InvalidOperationException("Could not locate the solution to run the demo loader.");
-
-            var start = new ProcessStartInfo("dotnet")
-            {
-                WorkingDirectory = directory.FullName,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false
-            };
-            start.ArgumentList.Add("run");
-            start.ArgumentList.Add("--project");
-            start.ArgumentList.Add(Path.Combine(directory.FullName, "src", "FormationFootball.Ingestion.Worker"));
-            start.ArgumentList.Add("--no-restore");
-            start.Environment["ConnectionStrings__Football"] = connectionString;
-            using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start the demo loader.");
-            var output = process.StandardOutput.ReadToEndAsync();
-            var errors = process.StandardError.ReadToEndAsync();
-            await process.WaitForExitAsync();
-            Assert.True(process.ExitCode == 0, $"Demo loader failed. {await output}\n{await errors}");
-        }
 
         public async ValueTask DisposeAsync()
         {

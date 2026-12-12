@@ -27,7 +27,7 @@
                   <strong>{{ competition.name }}</strong>
                   <span class="meta">{{ competition.countryCode }} · {{ competition.type || 'Type not specified' }}</span>
                 </span>
-                <span class="state-label">{{ competition.isActive ? 'Active' : 'Inactive' }}</span>
+                <span class="state-label">{{ competition.isActive === null ? 'Status unavailable' : competition.isActive ? 'Active' : 'Inactive' }}</span>
               </a>
             </li>
           }
@@ -43,5 +43,5 @@
       }
     </section>
   </main>
-  <footer><span>FORMATION FOOTBALL PLATFORM</span><span>SYNTHETIC DEMO DATA</span></footer>
+  <app-site-footer />
 </div>

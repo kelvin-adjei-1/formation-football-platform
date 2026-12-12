@@ -11,6 +11,7 @@ public static class SeasonStatus
     public const string Upcoming = "upcoming";
     public const string Active = "active";
     public const string Completed = "completed";
+    public const string Unknown = "unknown";
 }
 
 public static class MatchStatus
@@ -29,7 +30,7 @@ public sealed class Competition : IAuditedRecord
     public required string CountryCode { get; set; }
     public string? Type { get; set; }
     public string? Gender { get; set; }
-    public bool IsActive { get; set; } = true;
+    public bool? IsActive { get; set; } = true;
     public DateTimeOffset CreatedAtUtc { get; set; }
     public DateTimeOffset UpdatedAtUtc { get; set; }
 }
@@ -96,13 +97,43 @@ public sealed class Match : IAuditedRecord
     public Guid SeasonId { get; set; }
     public Guid HomeTeamId { get; set; }
     public Guid AwayTeamId { get; set; }
-    public DateTime KickoffUtc { get; set; }
+    public DateTime? KickoffUtc { get; set; }
+    public DateOnly? KickoffLocalDate { get; set; }
+    public TimeOnly? KickoffLocalTime { get; set; }
+    public DateTime KickoffSortUtc { get; private set; }
     public required string Status { get; set; }
     public string? Round { get; set; }
     public int? HomeScore { get; set; }
     public int? AwayScore { get; set; }
     public required Team HomeTeam { get; set; }
     public required Team AwayTeam { get; set; }
+    public DateTimeOffset CreatedAtUtc { get; set; }
+    public DateTimeOffset UpdatedAtUtc { get; set; }
+}
+
+public sealed class StatsBombMatchData
+{
+    public Guid MatchId { get; set; }
+    public string? SourceVersion { get; set; }
+    public required string EventsJson { get; set; }
+    public required string LineupJson { get; set; }
+}
+
+public static class MatchEventType
+{
+    public const string Goal = "goal";
+    public const string YellowCard = "yellow_card";
+}
+
+public sealed class MatchEvent : IAuditedRecord
+{
+    public Guid Id { get; set; }
+    public Guid MatchId { get; set; }
+    public Guid TeamId { get; set; }
+    public Guid? PlayerId { get; set; }
+    public int Minute { get; set; }
+    public required string Type { get; set; }
+    public string? Detail { get; set; }
     public DateTimeOffset CreatedAtUtc { get; set; }
     public DateTimeOffset UpdatedAtUtc { get; set; }
 }
@@ -119,5 +150,12 @@ public static class MatchRules
 public static class SeasonRules
 {
     public static bool IsValidStatus(string status) =>
-        status is SeasonStatus.Upcoming or SeasonStatus.Active or SeasonStatus.Completed;
+        status is SeasonStatus.Upcoming or SeasonStatus.Active or SeasonStatus.Completed or SeasonStatus.Unknown;
+}
+
+public static class MatchEventRules
+{
+    public static bool IsValid(string type, int minute) =>
+        type is MatchEventType.Goal or MatchEventType.YellowCard &&
+        minute >= 0;
 }

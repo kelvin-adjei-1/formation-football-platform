@@ -49,13 +49,18 @@ describe('team directory', () => {
       request.params.get('country') === 'GB' &&
       request.params.get('q') === 'city');
     firstPage.flush({
-      items: [{ id: 't1', name: 'North City', shortName: 'NC', countryCode: 'GB' }],
+      items: [
+        { id: 't1', name: 'North City', shortName: 'NC', countryCode: 'GB' },
+        { id: 't3', name: 'France', shortName: null, countryCode: 'FR' },
+      ],
       nextCursor: 'teams-next',
     });
     harness.detectChanges();
 
     const root = harness.routeNativeElement!;
     expect(root.textContent).toContain('North City');
+    expect(root.querySelector('.team:nth-child(2) .team-thumbnail img')?.getAttribute('src'))
+      .toBe('/flags/fr.svg');
     expect((root.querySelector('#team-country') as HTMLInputElement).value).toBe('GB');
     expect(root.querySelector('.team-link')?.getAttribute('href'))
       .toBe('/teams/t1?competitionId=c1&seasonId=s1&country=GB&q=city');

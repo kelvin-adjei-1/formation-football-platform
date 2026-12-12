@@ -17,7 +17,10 @@
       } @else if (error() === 'unavailable') {
         <p class="notice" role="alert">Team details are unavailable. <button type="button" (click)="retry()">Try again</button></p>
       } @else if (team(); as team) {
-        <h1 id="team-heading">{{ team.name }}</h1>
+        <div class="profile-heading">
+          <app-team-image class="team-image" [team]="team" />
+          <h1 id="team-heading">{{ team.name }}</h1>
+        </div>
         <article class="profile-card">
           <dl>
             @if (team.shortName) {
@@ -34,5 +37,5 @@
       }
     </section>
   </main>
-  <footer><span>FORMATION FOOTBALL PLATFORM</span><span>SYNTHETIC DEMO DATA</span></footer>
+  <app-site-footer />
 </div>
