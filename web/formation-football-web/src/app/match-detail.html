@@ -19,19 +19,84 @@
         <p class="notice" role="alert">Match details are unavailable. <button type="button" (click)="retry()">Try again</button></p>
       } @else if (match(); as match) {
         <article class="detail-card">
-          <div class="kickoff">
-            <span>{{ match.kickoffUtc | date:'fullDate' }}</span>
-            <span>{{ match.kickoffUtc | date:'shortTime' }} local time</span>
+          <div class="scoreboard">
+            <p class="scoreboard-label"><span></span> MATCH CENTRE / STATSBOMB OPEN DATA</p>
+            <div class="kickoff">
+              @if (match.kickoffUtc) {
+                <span>{{ match.kickoffUtc | date:'fullDate' }}</span>
+                <span>{{ match.kickoffUtc | date:'shortTime' }} local time</span>
+              } @else {
+                <span>{{ match.kickoffLocalDate | date:'fullDate' }}</span>
+                <span>{{ match.kickoffLocalTime ? match.kickoffLocalTime.slice(0, 5) + ' (source time; time zone unavailable)' : 'Time unavailable' }}</span>
+              }
+            </div>
+            <div class="teams">
+              <a class="team" [routerLink]="['/teams', match.home.id]" queryParamsHandling="preserve">
+                <app-team-image class="team-crest" [team]="match.home" aria-hidden="true" />
+                <strong>{{ match.home.name }}</strong><small>HOME</small>
+              </a>
+              <div class="score-block"><span class="score">{{ match.score ? match.score.home + ' – ' + match.score.away : 'vs' }}</span><span class="status">{{ match.status }}</span></div>
+              <a class="team" [routerLink]="['/teams', match.away.id]" queryParamsHandling="preserve">
+                <app-team-image class="team-crest away-crest" [team]="match.away" aria-hidden="true" />
+                <strong>{{ match.away.name }}</strong><small>AWAY</small>
+              </a>
+            </div>
           </div>
-          <div class="teams">
-            <strong>{{ match.home.name }}</strong>
-            <span class="score">{{ match.score ? match.score.home + ' – ' + match.score.away : 'vs' }}</span>
-            <strong>{{ match.away.name }}</strong>
+          <div class="match-analysis">
+            <section aria-labelledby="timeline-heading">
+              <div class="section-title"><div><p class="section-kicker">THE STORY SO FAR</p><h2 id="timeline-heading">Match timeline</h2></div><span class="section-count">{{ match.events.length }} highlights</span></div>
+              @if (match.eventsAvailable) {
+                <p class="summary-note">Goals and yellow cards shown below. <a [href]="'/api/v1/matches/' + match.id + '/events'" target="_blank" rel="noopener noreferrer">View all StatsBomb events (JSON)</a></p>
+              } @else {
+                <p class="summary-note">The complete event file has not yet been imported; any highlights shown may be incomplete.</p>
+              }
+              @if (match.events.length === 0) {
+                <p class="muted">No timeline events are available for this match.</p>
+              } @else {
+                <div class="event-filters" role="group" aria-label="Filter match timeline">
+                  <button type="button" [attr.aria-pressed]="eventFilter() === 'all'" (click)="eventFilter.set('all')">All events</button>
+                  <button type="button" [attr.aria-pressed]="eventFilter() === 'goal'" (click)="eventFilter.set('goal')">Goals</button>
+                  <button type="button" [attr.aria-pressed]="eventFilter() === 'yellow_card'" (click)="eventFilter.set('yellow_card')">Cards</button>
+                </div>
+                @if (filteredEvents().length === 0) {
+                  <p class="muted" role="status">No events match this filter.</p>
+                }
+                <ol class="timeline">
+                  @for (event of filteredEvents(); track event.id) {
+                    <li>
+                      <span class="minute">{{ event.minute }}'</span>
+                      <span class="event-icon" [class.card-icon]="event.type === 'yellow_card'" aria-hidden="true">{{ event.type === 'goal' ? '●' : '▮' }}</span>
+                      <div class="event-copy">
+                        <strong>{{ event.type === 'goal' ? 'Goal' : 'Yellow card' }}</strong>
+                        <span>{{ event.playerName || 'Player' }}{{ event.detail ? ' — ' + event.detail : '' }}</span>
+                        <span class="event-team">{{ event.teamId === match.home.id ? match.home.name : match.away.name }}</span>
+                      </div>
+                    </li>
+                  }
+                </ol>
+              }
+            </section>
+            <section aria-labelledby="player-summary-heading">
+              <div class="section-title"><div><p class="section-kicker">BY THE NUMBERS</p><h2 id="player-summary-heading">Player summary</h2></div></div>
+              <p class="summary-note">Totals are calculated from the match events.</p>
+              @if (match.playerSummaries.length === 0) {
+                <p class="muted">No player totals derived from events.</p>
+              } @else {
+                <ul class="player-summaries">
+                  @for (player of match.playerSummaries; track player.playerId) {
+                    <li>
+                      <span class="player-avatar" aria-hidden="true">{{ player.playerName.charAt(0) }}</span>
+                      <div class="player-info"><a [routerLink]="['/players', player.playerId]" queryParamsHandling="preserve">{{ player.playerName }}</a><span>{{ player.teamId === match.home.id ? match.home.name : match.away.name }}</span></div>
+                      <div class="player-totals"><span><b>{{ player.goals }}</b> goal{{ player.goals === 1 ? '' : 's' }}</span><span><b>{{ player.yellowCards }}</b> yellow card{{ player.yellowCards === 1 ? '' : 's' }}</span></div>
+                    </li>
+                  }
+                </ul>
+              }
+            </section>
           </div>
-          <p class="status">{{ match.status }}</p>
         </article>
       }
     </section>
   </main>
-  <footer><span>FORMATION FOOTBALL PLATFORM</span><span>SYNTHETIC DEMO DATA</span></footer>
+  <app-site-footer />
 </div>

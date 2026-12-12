@@ -49,4 +49,46 @@ describe('team detail page', () => {
     expect(harness.routeNativeElement?.textContent).toContain('This team could not be found.');
     http.verify();
   });
+
+  it('shows a local flag for an imported national team and a fallback if it fails', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/teams/t1', TeamDetailPage);
+
+    http.expectOne('/api/v1/teams/t1').flush({
+      id: 't1', name: 'Iran', shortName: 'Iran', countryCode: 'IR',
+    });
+    harness.detectChanges();
+
+    const root = harness.routeNativeElement!;
+    const image = root.querySelector('.team-image img') as HTMLImageElement;
+    expect(image.getAttribute('src')).toBe('/flags/ir.svg');
+    expect(image.alt).toBe('Iran national flag');
+    image.dispatchEvent(new Event('error'));
+    harness.detectChanges();
+    expect(root.querySelector('.team-image img')).toBeNull();
+    expect(root.querySelector('.team-image')?.textContent).toContain('I');
+    http.verify();
+  });
+
+  it('does not assign a national flag to a club from the same country', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/teams/t1', TeamDetailPage);
+
+    http.expectOne('/api/v1/teams/t1').flush({
+      id: 't1', name: 'Paris FC', shortName: null, countryCode: 'FR',
+    });
+    harness.detectChanges();
+
+    expect(harness.routeNativeElement?.querySelector('.team-image img')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('.team-image')?.textContent).toContain('P');
+    http.verify();
+  });
 });

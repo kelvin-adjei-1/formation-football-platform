@@ -87,7 +87,7 @@ app.MapGet("/api/v1/seasons", async (Guid? competitionId, string? status, string
     if (size is < 1 or > 100)
         return Results.Problem(statusCode: 400, title: "Invalid page size", detail: "pageSize must be between 1 and 100.");
     if (status is not null && !SeasonRules.IsValidStatus(status))
-        return Results.Problem(statusCode: 400, title: "Invalid season status", detail: "status must be upcoming, active, or completed.");
+        return Results.Problem(statusCode: 400, title: "Invalid season status", detail: "status must be upcoming, active, completed, or unknown.");
     if (cursor is not null)
     {
         try { CatalogCursor.DecodeSeason(cursor); }
@@ -252,12 +252,12 @@ app.MapGet("/api/v1/matches", async (
     .WithName("ListMatches")
     .WithTags("Matches")
     .WithSummary("List matches")
-    .WithDescription("Returns matches ordered by UTC kickoff and ID. Supports season, team, status, and half-open kickoff-range filters.")
+    .WithDescription("Orders matches by kickoff when known, otherwise by source date and time. UTC range filters exclude matches with unknown UTC kickoff.")
     .Produces<Page<MatchDto>>(StatusCodes.Status200OK)
     .ProducesProblem(StatusCodes.Status400BadRequest);
 app.MapGet("/api/v1/matches/{id:guid}", async (Guid id, IFootballQueries queries, CancellationToken ct) =>
 {
-    var match = await queries.Match(id, ct);
+    var match = await queries.MatchDetail(id, ct);
     return match is null
         ? Results.Problem(statusCode: 404, title: "Match not found", detail: $"No match exists with ID '{id}'.")
         : Results.Ok(match);
@@ -265,8 +265,20 @@ app.MapGet("/api/v1/matches/{id:guid}", async (Guid id, IFootballQueries queries
     .WithName("GetMatchById")
     .WithTags("Matches")
     .WithSummary("Get a match by ID")
-    .WithDescription("Returns a match with canonical home and away teams and an optional score, or 404 when absent.")
-    .Produces<MatchDto>(StatusCodes.Status200OK)
+    .WithDescription("Returns a match with canonical home and away teams, an event timeline, derived player summaries, and an optional score, or 404 when absent.")
+    .Produces<MatchDetailDto>(StatusCodes.Status200OK)
+    .ProducesProblem(StatusCodes.Status404NotFound);
+app.MapGet("/api/v1/matches/{id:guid}/events", async (Guid id, IFootballQueries queries, CancellationToken ct) =>
+{
+    var events = await queries.StatsBombEvents(id, ct);
+    return events is null
+        ? Results.Problem(statusCode: 404, title: "StatsBomb events unavailable", detail: "The complete event file has not been imported for this match.")
+        : Results.Content(events, "application/json");
+})
+    .WithName("GetStatsBombEvents")
+    .WithTags("Matches")
+    .WithSummary("Get the complete StatsBomb event array")
+    .Produces(StatusCodes.Status200OK, contentType: "application/json")
     .ProducesProblem(StatusCodes.Status404NotFound);
 app.Run();
 

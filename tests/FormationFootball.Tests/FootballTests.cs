@@ -71,6 +71,16 @@ public class FootballTests
     }
 
     [Fact]
+    public void MatchEventRulesAcceptSupportedTypesAndMinutes()
+    {
+        Assert.True(MatchEventRules.IsValid(MatchEventType.Goal, 15));
+        Assert.True(MatchEventRules.IsValid(MatchEventType.YellowCard, 130));
+        Assert.False(MatchEventRules.IsValid("substitution", 45));
+        Assert.False(MatchEventRules.IsValid(MatchEventType.Goal, -1));
+        Assert.True(MatchEventRules.IsValid(MatchEventType.Goal, 131));
+    }
+
+    [Fact]
     public void CursorRoundTripsAndRejectsMalformedValues()
     {
         var kickoff = new DateTime(2026, 12, 1, 19, 0, 0, DateTimeKind.Utc);
@@ -124,6 +134,15 @@ public class FootballTests
                 nameof(ExternalIdentity.Source),
                 nameof(ExternalIdentity.EntityType),
                 nameof(ExternalIdentity.ExternalId)
+            }));
+
+        var matchEvent = db.Model.FindEntityType(typeof(MatchEvent))!;
+        Assert.Contains(matchEvent.GetIndexes(), x =>
+            x.Properties.Select(p => p.Name).SequenceEqual(new[]
+            {
+                nameof(MatchEvent.MatchId),
+                nameof(MatchEvent.Minute),
+                nameof(MatchEvent.Id)
             }));
     }
 }

@@ -2,6 +2,8 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { TeamImage } from './team-image';
+import { SiteFooter } from './site-footer';
 
 interface TeamDetail {
   id: string;
@@ -12,7 +14,7 @@ interface TeamDetail {
 
 @Component({
   selector: 'app-team-detail',
-  imports: [RouterLink],
+  imports: [RouterLink, TeamImage, SiteFooter],
   templateUrl: './team-detail.html',
   styleUrl: './team-detail.css',
 })
@@ -25,7 +27,6 @@ export class TeamDetailPage implements OnInit, OnDestroy {
   protected readonly team = signal<TeamDetail | null>(null);
   protected readonly loading = signal(true);
   protected readonly error = signal<'not-found' | 'unavailable' | null>(null);
-
   ngOnInit(): void {
     this.routeRequest = this.route.paramMap.subscribe(params => {
       this.teamId = params.get('id') ?? '';

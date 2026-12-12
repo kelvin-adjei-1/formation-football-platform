@@ -1,13 +1,13 @@
 namespace FormationFootball.Application;
 
 /// <summary>A competition returned by the catalog endpoint.</summary>
-public sealed record CompetitionDto(Guid Id, string Name, string CountryCode, string? Type, bool IsActive);
+public sealed record CompetitionDto(Guid Id, string Name, string CountryCode, string? Type, bool? IsActive);
 /// <summary>A competition profile with a link to its seasons.</summary>
-public sealed record CompetitionDetailDto(Guid Id, string Name, string CountryCode, string? Type, bool IsActive, string SeasonsUrl);
+public sealed record CompetitionDetailDto(Guid Id, string Name, string CountryCode, string? Type, bool? IsActive, string SeasonsUrl);
 /// <summary>A season belonging to a competition.</summary>
 public sealed record SeasonDto(Guid Id, Guid CompetitionId, string Name, string Status, DateOnly StartDate, DateOnly EndDate);
-/// <summary>A team name included in a match result.</summary>
-public sealed record TeamDto(Guid Id, string Name);
+/// <summary>A team and optional country code included in a match result.</summary>
+public sealed record TeamDto(Guid Id, string Name, string? CountryCode);
 /// <summary>A team returned by the team catalog endpoint.</summary>
 public sealed record TeamCatalogDto(Guid Id, string Name, string? ShortName, string? CountryCode);
 /// <summary>Detailed profile fields for a canonical team.</summary>
@@ -21,7 +21,19 @@ public sealed record PlayerDetailDto(
 /// <summary>The home and away score for a match.</summary>
 public sealed record ScoreDto(int Home, int Away);
 /// <summary>A match returned by the fixture endpoints.</summary>
-public sealed record MatchDto(Guid Id, Guid SeasonId, DateTime KickoffUtc, string Status, TeamDto Home, TeamDto Away, ScoreDto? Score);
+public sealed record MatchDto(Guid Id, Guid SeasonId, DateTime? KickoffUtc, string Status, TeamDto Home, TeamDto Away, ScoreDto? Score,
+    DateOnly? KickoffLocalDate = null, TimeOnly? KickoffLocalTime = null);
+/// <summary>An event recorded in a match timeline.</summary>
+public sealed record MatchEventDto(
+    Guid Id, Guid TeamId, Guid? PlayerId, string? PlayerName, int Minute, string Type, string? Detail);
+/// <summary>Totals derived from one player's events in a match.</summary>
+public sealed record PlayerMatchSummaryDto(
+    Guid PlayerId, string PlayerName, Guid TeamId, int Goals, int YellowCards);
+/// <summary>A match profile with an event timeline and derived player summaries.</summary>
+public sealed record MatchDetailDto(
+    Guid Id, Guid SeasonId, DateTime? KickoffUtc, string Status, TeamDto Home, TeamDto Away, ScoreDto? Score,
+    IReadOnlyList<MatchEventDto> Events, IReadOnlyList<PlayerMatchSummaryDto> PlayerSummaries,
+    DateOnly? KickoffLocalDate = null, TimeOnly? KickoffLocalTime = null, bool EventsAvailable = false);
 /// <summary>A cursor-paginated response page.</summary>
 public sealed record Page<T>(IReadOnlyList<T> Items, string? NextCursor);
 
@@ -56,4 +68,8 @@ public interface IFootballQueries
         CancellationToken cancellationToken);
     /// <summary>Returns one match, or null when it does not exist.</summary>
     Task<MatchDto?> Match(Guid id, CancellationToken cancellationToken);
+    /// <summary>Returns one match with its event timeline and derived player summaries.</summary>
+    Task<MatchDetailDto?> MatchDetail(Guid id, CancellationToken cancellationToken);
+    /// <summary>Returns the complete imported StatsBomb event array, or null when it has not been imported.</summary>
+    Task<string?> StatsBombEvents(Guid matchId, CancellationToken cancellationToken);
 }

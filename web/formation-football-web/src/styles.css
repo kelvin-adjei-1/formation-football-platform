@@ -1,5 +1,6 @@
 * { box-sizing: border-box; }
-body { margin: 0; background: #f5f8f2; color: #172d20; font-family: Arial, Helvetica, sans-serif; }
+body { margin: 0; background: #f5f6f8; color: #182b45; font-family: "Segoe UI", Arial, Helvetica, sans-serif; -webkit-font-smoothing: antialiased; }
+::selection { background: #efcc7b; color: #101d33; }
 .skip-link {
   position: fixed;
   z-index: 1000;
@@ -9,11 +10,72 @@ body { margin: 0; background: #f5f8f2; color: #172d20; font-family: Arial, Helve
   padding: 10px 14px;
   border-radius: 4px;
   background: #fff;
-  color: #10251e;
+  color: #101d33;
   font-weight: 700;
 }
 .skip-link:focus { transform: translateY(0); }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 3px solid #87b83c;
+  outline: 3px solid #ad7611;
   outline-offset: 3px;
+}
+.field .select-label {
+  color: #536378;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.select-control { position: relative; }
+.select-control .filter-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 64px 14px 18px;
+  border: 1px solid #d5dce5;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #fff, #fbfaf6);
+  box-shadow: 0 6px 20px #162b470d;
+  color: #182b45;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  transition: border-color .2s, box-shadow .2s;
+}
+.select-control .filter-select:hover:not(:disabled) {
+  border-color: #b59a60;
+  box-shadow: 0 8px 24px #162b4717;
+}
+.select-control .filter-select:focus-visible {
+  border-color: #ad7611;
+  box-shadow: 0 8px 24px #162b4717;
+}
+.select-indicator {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #f3ead6;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.select-indicator::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid #78571a;
+  border-bottom: 2px solid #78571a;
+  transform: translateY(-2px) rotate(45deg);
+}
+.filter-select:disabled + .select-indicator { opacity: .6; }
+@media (prefers-reduced-motion: reduce) {
+  .select-control .filter-select { transition: none; }
+}
+@media (forced-colors: active) {
+  .select-control .filter-select { appearance: auto; }
+  .select-indicator { display: none; }
 }

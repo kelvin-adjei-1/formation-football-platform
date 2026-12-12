@@ -18,7 +18,7 @@
         <p class="notice" role="alert">Competition details are unavailable. <button type="button" (click)="retry()">Try again</button></p>
       } @else if (competition(); as competition) {
         <h1 id="competition-heading">{{ competition.name }}</h1>
-        <p class="intro">{{ competition.countryCode }} · {{ competition.type || 'Type not specified' }} · {{ competition.isActive ? 'Active' : 'Inactive' }}</p>
+        <p class="intro">{{ competition.countryCode }} · {{ competition.type || 'Type not specified' }} · {{ competition.isActive === null ? 'Status unavailable' : competition.isActive ? 'Active' : 'Inactive' }}</p>
         <h2>Seasons</h2>
         @if (seasonsLoading()) {
           <div class="state" role="status">Loading seasons…</div>
@@ -52,5 +52,5 @@
       }
     </section>
   </main>
-  <footer><span>FORMATION FOOTBALL PLATFORM</span><span>SYNTHETIC DEMO DATA</span></footer>
+  <app-site-footer />
 </div>

@@ -2,34 +2,48 @@
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="masthead">
     <div class="brand"><span class="mark">F</span><span>FORMATION <small>FOOTBALL PLATFORM</small></span></div>
-    <span class="tag">FOUNDATION / VOLUME 01</span>
+    <span class="tag"><span class="tag-dot"></span> THE FOOTBALL DATA STUDIO</span>
   </header>
   <main id="main-content" tabindex="-1">
     <section class="hero">
-      <p class="eyebrow"><span></span> THE MATCH CENTRE</p>
-      <h1>Football, in focus.</h1>
-      <p>A clearer view of the competitions, seasons and fixtures that make up the game.</p>
-      <nav class="directory-links" aria-label="Football directories">
-        <a class="catalog-link" routerLink="/competitions">Browse competitions</a>
-        <a class="catalog-link" routerLink="/teams">Browse teams</a>
-      </nav>
-      <div class="demo-note">SYNTHETIC DEMO DATA <span>·</span> No live scores</div>
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> YOUR FRONT ROW TO THE GAME</p>
+        <h1>Football,<br><em>in focus.</em></h1>
+        <p>Every fixture tells a story. Explore the teams, players and moments behind the beautiful game.</p>
+        <nav class="directory-links" aria-label="Football directories">
+          <a class="catalog-link primary-link" href="#matches-heading">Explore fixtures <span aria-hidden="true">↗</span></a>
+          <a class="catalog-link" routerLink="/competitions">Competitions <span aria-hidden="true">↗</span></a>
+          <a class="catalog-link" routerLink="/teams">Teams <span aria-hidden="true">↗</span></a>
+        </nav>
+        <div class="demo-note"><span class="note-dot"></span> STATSBOMB OPEN DATA <span>·</span> HISTORICAL MATCHES</div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="pitch">
+          <span class="pitch-circle"></span>
+          <span class="pitch-label">THE<br>BEAUTIFUL<br><b>GAME.</b></span>
+          <span class="pitch-caption">FORMATION / MATCH CENTRE</span>
+        </div>
+        <div class="art-caption"><span>01 — THE MATCH CENTRE</span><span>THE GAME, IN DETAIL</span></div>
+      </div>
     </section>
 
     <section class="content" aria-labelledby="matches-heading">
       <div class="section-header">
         <div><p class="eyebrow dark">EXPLORE THE GAME</p><h2 id="matches-heading">Fixtures &amp; results</h2></div>
-        <p>Kickoff times are shown in your local time.</p>
+        <p>Follow the action, one match at a time.<br>Times are local when the time zone is known; otherwise StatsBomb source times are shown.</p>
       </div>
       <div class="filters">
         <div class="field">
-          <label for="competition">Competition</label>
-          <select #competitionFilter id="competition" (change)="changeCompetition(competitionFilter.value)">
-            <option value="">All competitions</option>
-            @for (competition of competitions(); track competition.id) {
-              <option [value]="competition.id" [selected]="competition.id === selectedCompetition">{{ competition.name }}</option>
-            }
-          </select>
+          <label class="select-label" for="competition">Competition</label>
+          <div class="select-control">
+            <select class="filter-select" #competitionFilter id="competition" [value]="selectedCompetition" (change)="changeCompetition(competitionFilter.value)">
+              <option value="">All competitions</option>
+              @for (competition of competitions(); track competition.id) {
+                <option [value]="competition.id" [selected]="competition.id === selectedCompetition">{{ competition.name }}</option>
+              }
+            </select>
+            <span class="select-indicator" aria-hidden="true"></span>
+          </div>
           @if (nextCompetitionCursor()) {
             <button id="load-more-competitions" class="more" type="button" [disabled]="competitionsMoreLoading()" (click)="loadMoreCompetitions()">
               {{ competitionsMoreLoading() ? 'Loading…' : 'Load more competitions' }}
@@ -40,13 +54,16 @@
           }
         </div>
         <div class="field">
-          <label for="season">Season</label>
-          <select #seasonFilter id="season" [disabled]="seasonsLoading() || seasonsError()" (change)="changeSeason(seasonFilter.value)">
-            <option value="">All seasons</option>
-            @for (season of seasons(); track season.id) {
-              <option [value]="season.id" [selected]="season.id === selectedSeason">{{ season.name }}</option>
-            }
-          </select>
+          <label class="select-label" for="season">Season</label>
+          <div class="select-control">
+            <select class="filter-select" #seasonFilter id="season" [value]="selectedSeason" [disabled]="seasonsLoading() || seasonsError()" (change)="changeSeason(seasonFilter.value)">
+              <option value="">All seasons</option>
+              @for (season of seasons(); track season.id) {
+                <option [value]="season.id" [selected]="season.id === selectedSeason">{{ season.name }}</option>
+              }
+            </select>
+            <span class="select-indicator" aria-hidden="true"></span>
+          </div>
           @if (nextSeasonsCursor()) {
             <button id="load-more-seasons" class="more" type="button" [disabled]="seasonsMoreLoading()" (click)="loadMoreSeasons()">
               {{ seasonsMoreLoading() ? 'Loading…' : 'Load more seasons' }}
@@ -56,6 +73,9 @@
             <p class="notice" role="alert">More seasons could not be loaded. <button (click)="loadMoreSeasons()">Try again</button></p>
           }
         </div>
+        @if (selectedCompetition || selectedSeason) {
+          <button class="clear-filters" type="button" (click)="clearFilters()">Clear filters <span aria-hidden="true">×</span></button>
+        }
       </div>
       @if (catalogError()) {
         <p class="notice" role="alert">Competitions could not be loaded. <button (click)="loadCompetitions()">Try again</button></p>
@@ -78,8 +98,15 @@
           <div class="match-list">
             @for (match of matches(); track match.id) {
               <article class="match">
-                <div class="match-meta"><span>{{ match.kickoffUtc | date:'EEE, d MMM y' }}</span><span>{{ match.kickoffUtc | date:'shortTime' }}</span></div>
-                <div class="clubs"><strong>{{ match.home.name }}</strong><span class="score">{{ match.score ? match.score.home + ' – ' + match.score.away : 'vs' }}</span><strong>{{ match.away.name }}</strong></div>
+                <div class="match-meta">
+                  @if (match.kickoffUtc) {
+                    <span>{{ match.kickoffUtc | date:'EEE, d MMM y' }}</span><span>{{ match.kickoffUtc | date:'shortTime' }}</span>
+                  } @else {
+                    <span>{{ match.kickoffLocalDate | date:'EEE, d MMM y' }}</span>
+                    <span>{{ match.kickoffLocalTime ? match.kickoffLocalTime.slice(0, 5) + ' (source time)' : 'Time unavailable' }}</span>
+                  }
+                </div>
+                <div class="clubs"><span class="club"><app-team-image class="club-mark" [team]="match.home" aria-hidden="true" /><strong>{{ match.home.name }}</strong></span><span class="score">{{ match.score ? match.score.home + ' – ' + match.score.away : 'vs' }}</span><span class="club"><app-team-image class="club-mark away-mark" [team]="match.away" aria-hidden="true" /><strong>{{ match.away.name }}</strong></span></div>
                 <span class="status">{{ match.status }}</span>
                 <a
                   class="match-detail-link"
@@ -90,7 +117,7 @@
                     player: playerQuery.trim() || null
                   }"
                   [attr.aria-label]="'View details for ' + match.home.name + ' versus ' + match.away.name"
-                >Match details</a>
+                >Match details <span aria-hidden="true">↗</span></a>
               </article>
             }
           </div>
@@ -111,7 +138,7 @@
       </div>
       <div class="player-search">
         <label for="player-search">Player name</label>
-        <input
+        <div class="search-control"><input
           #playerSearch
           id="player-search"
           type="search"
@@ -119,7 +146,10 @@
           placeholder="Search by name"
           [value]="playerQuery"
           (input)="searchPlayers(playerSearch.value)"
-        />
+        />@if (playerQuery) {
+          <button type="button" class="clear-search" (click)="searchPlayers('')">Clear search</button>
+        }</div>
+        <p class="search-hint">Start typing to search the player directory.</p>
       </div>
       @if (playersLoading() && players().length === 0) {
         <div class="state" role="status">Searching players…</div>
@@ -162,5 +192,5 @@
       }
     </section>
   </main>
-  <footer><span>FORMATION FOOTBALL PLATFORM</span><span>Built for a better understanding of the game.</span></footer>
+  <app-site-footer />
 </div>
