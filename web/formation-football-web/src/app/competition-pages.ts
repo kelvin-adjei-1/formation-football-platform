@@ -2,13 +2,14 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { SiteFooter } from './site-footer';
 
 interface Competition {
   id: string;
   name: string;
   countryCode: string;
   type: string | null;
-  isActive: boolean;
+  isActive: boolean | null;
 }
 
 interface Season {
@@ -31,7 +32,7 @@ interface CompetitionDetail extends Competition {
 
 @Component({
   selector: 'app-competition-catalog',
-  imports: [RouterLink],
+  imports: [RouterLink, SiteFooter],
   templateUrl: './competition-catalog.html',
   styleUrl: './competition-pages.css',
 })
@@ -92,7 +93,7 @@ export class CompetitionCatalogPage implements OnInit, OnDestroy {
 
 @Component({
   selector: 'app-competition-detail',
-  imports: [RouterLink],
+  imports: [RouterLink, SiteFooter],
   templateUrl: './competition-detail.html',
   styleUrl: './competition-pages.css',
 })

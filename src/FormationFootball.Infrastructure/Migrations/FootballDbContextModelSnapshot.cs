@@ -42,8 +42,7 @@ namespace FormationFootball.Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
-                    b.Property<bool>("IsActive")
-                        .ValueGeneratedOnAdd()
+                    b.Property<bool?>("IsActive")
                         .HasColumnType("boolean")
                         .HasDefaultValue(true);
 
@@ -141,7 +140,18 @@ namespace FormationFootball.Infrastructure.Migrations
                     b.Property<Guid>("HomeTeamId")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("KickoffUtc")
+                    b.Property<DateOnly?>("KickoffLocalDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly?>("KickoffLocalTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<DateTime>("KickoffSortUtc")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasComputedColumnSql("COALESCE(\"KickoffUtc\", (\"KickoffLocalDate\" + COALESCE(\"KickoffLocalTime\", TIME '00:00')) AT TIME ZONE 'UTC')", true);
+
+                    b.Property<DateTime?>("KickoffUtc")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Round")
@@ -167,15 +177,70 @@ namespace FormationFootball.Infrastructure.Migrations
 
                     b.HasIndex("HomeTeamId", "KickoffUtc");
 
-                    b.HasIndex("KickoffUtc", "Id");
+                    b.HasIndex("KickoffSortUtc", "Id");
 
-                    b.HasIndex("SeasonId", "KickoffUtc", "Id");
+                    b.HasIndex("SeasonId", "KickoffSortUtc", "Id");
 
                     b.ToTable("Matches", t =>
                         {
                             t.HasCheckConstraint("ck_match_distinct_teams", "\"HomeTeamId\" <> \"AwayTeamId\"");
 
+                            t.HasCheckConstraint("ck_match_kickoff", "\"KickoffUtc\" IS NOT NULL OR \"KickoffLocalDate\" IS NOT NULL");
+
                             t.HasCheckConstraint("ck_match_score", "(\"Status\" IN ('scheduled', 'postponed', 'cancelled') AND \"HomeScore\" IS NULL AND \"AwayScore\" IS NULL) OR (\"Status\" = 'finished' AND \"HomeScore\" IS NOT NULL AND \"AwayScore\" IS NOT NULL AND \"HomeScore\" >= 0 AND \"AwayScore\" >= 0)");
+                        });
+                });
+
+            modelBuilder.Entity("FormationFootball.Domain.MatchEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("Detail")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("MatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Minute")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("PlayerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<DateTimeOffset>("UpdatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId");
+
+                    b.HasIndex("TeamId");
+
+                    b.HasIndex("MatchId", "Minute", "Id");
+
+                    b.ToTable("MatchEvents", t =>
+                        {
+                            t.HasCheckConstraint("ck_match_event_minute", "\"Minute\" >= 0");
+
+                            t.HasCheckConstraint("ck_match_event_type", "\"Type\" IN ('goal', 'yellow_card')");
                         });
                 });
 
@@ -278,8 +343,29 @@ namespace FormationFootball.Infrastructure.Migrations
                         {
                             t.HasCheckConstraint("ck_season_dates", "\"StartDate\" <= \"EndDate\"");
 
-                            t.HasCheckConstraint("ck_season_status", "\"Status\" IN ('upcoming', 'active', 'completed')");
+                            t.HasCheckConstraint("ck_season_status", "\"Status\" IN ('upcoming', 'active', 'completed', 'unknown')");
                         });
+                });
+
+            modelBuilder.Entity("FormationFootball.Domain.StatsBombMatchData", b =>
+                {
+                    b.Property<Guid>("MatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EventsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("LineupJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("SourceVersion")
+                        .HasColumnType("text");
+
+                    b.HasKey("MatchId");
+
+                    b.ToTable("StatsBombMatchData");
                 });
 
             modelBuilder.Entity("FormationFootball.Domain.Team", b =>
@@ -383,12 +469,41 @@ namespace FormationFootball.Infrastructure.Migrations
                     b.Navigation("HomeTeam");
                 });
 
+            modelBuilder.Entity("FormationFootball.Domain.MatchEvent", b =>
+                {
+                    b.HasOne("FormationFootball.Domain.Match", null)
+                        .WithMany()
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FormationFootball.Domain.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FormationFootball.Domain.Team", null)
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("FormationFootball.Domain.Season", b =>
                 {
                     b.HasOne("FormationFootball.Domain.Competition", null)
                         .WithMany()
                         .HasForeignKey("CompetitionId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FormationFootball.Domain.StatsBombMatchData", b =>
+                {
+                    b.HasOne("FormationFootball.Domain.Match", null)
+                        .WithOne()
+                        .HasForeignKey("FormationFootball.Domain.StatsBombMatchData", "MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

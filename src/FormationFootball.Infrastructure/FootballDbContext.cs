@@ -12,6 +12,8 @@ public sealed class FootballDbContext(DbContextOptions<FootballDbContext> option
     public DbSet<TeamSeason> TeamSeasons => Set<TeamSeason>();
     public DbSet<ExternalIdentity> ExternalIdentities => Set<ExternalIdentity>();
     public DbSet<Match> Matches => Set<Match>();
+    public DbSet<MatchEvent> MatchEvents => Set<MatchEvent>();
+    public DbSet<StatsBombMatchData> StatsBombMatchData => Set<StatsBombMatchData>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -20,7 +22,7 @@ public sealed class FootballDbContext(DbContextOptions<FootballDbContext> option
         model.Entity<Competition>().Property(x => x.CountryCode).HasMaxLength(2);
         model.Entity<Competition>().Property(x => x.Type).HasMaxLength(50);
         model.Entity<Competition>().Property(x => x.Gender).HasMaxLength(20);
-        model.Entity<Competition>().Property(x => x.IsActive).HasDefaultValue(true);
+        model.Entity<Competition>().Property(x => x.IsActive).HasDefaultValue(true).ValueGeneratedNever();
         model.Entity<Competition>().HasIndex(x => new { x.CountryCode, x.Type, x.IsActive });
         model.Entity<Competition>().HasIndex(x => new { x.Name, x.Id });
         model.Entity<Season>().Property(x => x.Name).HasMaxLength(100);
@@ -33,7 +35,7 @@ public sealed class FootballDbContext(DbContextOptions<FootballDbContext> option
             t.HasCheckConstraint("ck_season_dates", "\"StartDate\" <= \"EndDate\"");
             t.HasCheckConstraint(
                 "ck_season_status",
-                $"\"Status\" IN ('{SeasonStatus.Upcoming}', '{SeasonStatus.Active}', '{SeasonStatus.Completed}')");
+                $"\"Status\" IN ('{SeasonStatus.Upcoming}', '{SeasonStatus.Active}', '{SeasonStatus.Completed}', '{SeasonStatus.Unknown}')");
         });
         model.Entity<Team>().Property(x => x.Name).HasMaxLength(200);
         model.Entity<Team>().Property(x => x.NormalizedName).HasComputedColumnSql("lower(btrim(\"Name\"))", stored: true);
@@ -64,17 +66,37 @@ public sealed class FootballDbContext(DbContextOptions<FootballDbContext> option
         model.Entity<Match>().HasOne(x => x.AwayTeam).WithMany().HasForeignKey(x => x.AwayTeamId).OnDelete(DeleteBehavior.Restrict);
         model.Entity<Match>().Property(x => x.Status).HasMaxLength(20);
         model.Entity<Match>().Property(x => x.Round).HasMaxLength(100);
-        model.Entity<Match>().HasIndex(x => new { x.KickoffUtc, x.Id });
-        model.Entity<Match>().HasIndex(x => new { x.SeasonId, x.KickoffUtc, x.Id });
+        model.Entity<Match>().Property(x => x.KickoffSortUtc).HasComputedColumnSql(
+            "COALESCE(\"KickoffUtc\", (\"KickoffLocalDate\" + COALESCE(\"KickoffLocalTime\", TIME '00:00')) AT TIME ZONE 'UTC')", stored: true);
+        model.Entity<Match>().HasIndex(x => new { x.KickoffSortUtc, x.Id });
+        model.Entity<Match>().HasIndex(x => new { x.SeasonId, x.KickoffSortUtc, x.Id });
         model.Entity<Match>().HasIndex(x => new { x.HomeTeamId, x.KickoffUtc });
         model.Entity<Match>().HasIndex(x => new { x.AwayTeamId, x.KickoffUtc });
         model.Entity<Match>().ToTable(t =>
         {
             t.HasCheckConstraint("ck_match_distinct_teams", "\"HomeTeamId\" <> \"AwayTeamId\"");
+            t.HasCheckConstraint("ck_match_kickoff", "\"KickoffUtc\" IS NOT NULL OR \"KickoffLocalDate\" IS NOT NULL");
             t.HasCheckConstraint(
                 "ck_match_score",
                 $"(\"Status\" IN ('{MatchStatus.Scheduled}', '{MatchStatus.Postponed}', '{MatchStatus.Cancelled}') AND \"HomeScore\" IS NULL AND \"AwayScore\" IS NULL) OR (\"Status\" = '{MatchStatus.Finished}' AND \"HomeScore\" IS NOT NULL AND \"AwayScore\" IS NOT NULL AND \"HomeScore\" >= 0 AND \"AwayScore\" >= 0)");
         });
+        model.Entity<MatchEvent>().Property(x => x.Type).HasMaxLength(30);
+        model.Entity<MatchEvent>().Property(x => x.Detail).HasMaxLength(200);
+        model.Entity<MatchEvent>().HasOne<Match>().WithMany().HasForeignKey(x => x.MatchId).OnDelete(DeleteBehavior.Cascade);
+        model.Entity<MatchEvent>().HasOne<Team>().WithMany().HasForeignKey(x => x.TeamId).OnDelete(DeleteBehavior.Restrict);
+        model.Entity<MatchEvent>().HasOne<Player>().WithMany().HasForeignKey(x => x.PlayerId).OnDelete(DeleteBehavior.Restrict);
+        model.Entity<MatchEvent>().HasIndex(x => new { x.MatchId, x.Minute, x.Id });
+        model.Entity<MatchEvent>().ToTable(t =>
+        {
+            t.HasCheckConstraint("ck_match_event_minute", "\"Minute\" >= 0");
+            t.HasCheckConstraint(
+                "ck_match_event_type",
+                $"\"Type\" IN ('{MatchEventType.Goal}', '{MatchEventType.YellowCard}')");
+        });
+        model.Entity<StatsBombMatchData>().HasKey(x => x.MatchId);
+        model.Entity<StatsBombMatchData>().HasOne<Match>().WithOne().HasForeignKey<StatsBombMatchData>(x => x.MatchId).OnDelete(DeleteBehavior.Cascade);
+        model.Entity<StatsBombMatchData>().Property(x => x.EventsJson).HasColumnType("jsonb");
+        model.Entity<StatsBombMatchData>().Property(x => x.LineupJson).HasColumnType("jsonb");
         foreach (var entityType in model.Model.GetEntityTypes().Where(x => typeof(IAuditedRecord).IsAssignableFrom(x.ClrType)))
         {
             model.Entity(entityType.ClrType).Property(nameof(IAuditedRecord.CreatedAtUtc))
@@ -171,6 +193,19 @@ public sealed class FootballDbContext(DbContextOptions<FootballDbContext> option
             var match = entry.Entity;
             if (!MatchRules.IsValid(match.HomeTeamId, match.AwayTeamId, match.Status, match.HomeScore, match.AwayScore))
                 throw new InvalidOperationException($"Match '{match.Id}' has an invalid team, status, or score combination.");
+        }
+
+        foreach (var entry in ChangeTracker.Entries<MatchEvent>()
+                     .Where(entry => entry.State is EntityState.Added or EntityState.Modified))
+        {
+            var matchEvent = entry.Entity;
+            if (!MatchEventRules.IsValid(matchEvent.Type, matchEvent.Minute))
+                throw new InvalidOperationException($"Match event '{matchEvent.Id}' has unsupported type '{matchEvent.Type}' or invalid minute '{matchEvent.Minute}'.");
+
+            var match = Matches.Find(matchEvent.MatchId)
+                ?? throw new InvalidOperationException($"Match event '{matchEvent.Id}' references a missing match.");
+            if (matchEvent.TeamId != match.HomeTeamId && matchEvent.TeamId != match.AwayTeamId)
+                throw new InvalidOperationException($"Match event '{matchEvent.Id}' references a team outside the match.");
         }
     }
 

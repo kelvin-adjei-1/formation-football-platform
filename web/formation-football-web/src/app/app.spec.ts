@@ -43,11 +43,18 @@ describe('match centre', () => {
         id: 'm1', seasonId: 's1', kickoffUtc: '2026-12-01T19:00:00Z',
         status: 'scheduled', home: { id: 't1', name: 'North City' },
         away: { id: 't2', name: 'Rovers' }, score: null,
+      }, {
+        id: 'm2', seasonId: 's1', kickoffUtc: '2018-06-14T15:00:00Z',
+        status: 'finished', home: { id: 't3', name: 'Russia', countryCode: 'RU' },
+        away: { id: 't4', name: 'Saudi Arabia', countryCode: 'SA' }, score: { home: 5, away: 0 },
       }],
       nextCursor: 'next',
     });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('North City');
+    expect(fixture.nativeElement.querySelector('.match:nth-child(2) .club-mark img')?.getAttribute('src'))
+      .toBe('/flags/ru.svg');
+    expect(fixture.nativeElement.querySelector('.match:first-child .club-mark img')).toBeNull();
     expect(fixture.nativeElement.querySelector('.match-detail-link').getAttribute('href')).toBe('/matches/m1');
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('.more');
     button.click();
@@ -272,6 +279,22 @@ describe('match centre', () => {
     expect(root.textContent).toContain('Alex Example');
     expect(root.querySelector('.player a')?.getAttribute('href'))
       .toBe('/players/p1?competitionId=c2&seasonId=s2&player=alex');
+
+    (root.querySelector('.clear-filters') as HTMLButtonElement).click();
+    http.expectOne('/api/v1/seasons?pageSize=100').flush({ items: [], nextCursor: null });
+    http.expectOne('/api/v1/matches?pageSize=20').flush({ items: [], nextCursor: null });
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(competition.value).toBe('');
+    expect(season.value).toBe('');
+    expect(router.url).toBe('/?player=alex');
+
+    (root.querySelector('.clear-search') as HTMLButtonElement).click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(playerSearch.value).toBe('');
+    expect(root.querySelector('.player-list')).toBeNull();
+    expect(router.url).toBe('/');
     http.verify();
   });
 });

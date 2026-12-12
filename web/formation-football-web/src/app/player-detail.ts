@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { SiteFooter } from './site-footer';
 
 interface PlayerDetail {
   id: string;
@@ -14,7 +15,7 @@ interface PlayerDetail {
 
 @Component({
   selector: 'app-player-detail',
-  imports: [RouterLink],
+  imports: [RouterLink, SiteFooter],
   templateUrl: './player-detail.html',
   styleUrl: './player-detail.css',
 })

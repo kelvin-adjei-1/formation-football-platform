@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\FormationFootball.Domain\FormationFootball.Domain.csproj" />
     <ProjectReference Include="..\..\src\FormationFootball.Infrastructure\FormationFootball.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\FormationFootball.Api\FormationFootball.Api.csproj" />
+    <ProjectReference Include="..\..\src\FormationFootball.Ingestion.Worker\FormationFootball.Ingestion.Worker.csproj" />
   </ItemGroup>
 
 </Project>

@@ -4,13 +4,17 @@ Local-first football data foundation based on [the software design plan](./Forma
 
 ## What is implemented
 
-This is the first **vertical-slice MVP**, not all of Volume 1: synthetic competition, season, team, player, participation, source-identity and fixture records; a PostgreSQL schema and migrations; a repeatable demo-data loader; read-only ASP.NET Core endpoints; and an Angular fixture browser, competition catalog/detail pages, filtered team directory with team profiles, debounced player search with player profiles, and routed match details. Competition, season and player filters are persisted in the URL and retained when returning from match details; team-directory filters are also URL-backed. No external football data is included. Times are stored in UTC and shown in the browser's local time.
+This is the first **vertical-slice MVP**, not all of Volume 1: StatsBomb Open Data competition, season, team, player, participation, source-identity, fixture and match-event records; a PostgreSQL schema and migrations; a resumable data importer; read-only ASP.NET Core endpoints; and an Angular fixture browser, competition catalog/detail pages, filtered team directory with team profiles, debounced player search with player profiles, and routed match details with an event timeline and player totals derived from events. Competition, season and player filters are persisted in the URL and retained when returning from match details; team-directory filters are also URL-backed.
 
-The loader only inserts fixed synthetic records if missing. It is not a general import pipeline, does not update existing records, and must not be used concurrently. `FootballDbContext` validates external identity targets and match/team-season participation when saving through the application; these polymorphic cross-row checks are not database constraints and do not protect writes that bypass the application. Competition, season, team and player read APIs, team/player detail reads, and competition, season and match cursor pagination are implemented; admin/import APIs, authentication, deployment hardening and the rest of the design are not yet implemented. Do not expose this prototype publicly or use it for production data.
+On the match centre, clear fixture filters or a player search with the respective clear controls. Match details link to team and player profiles, and the timeline can be filtered to goals or cards.
+
+The loader imports every competition and season in the current StatsBomb catalogue and their listed matches. It then downloads each match's complete event and lineup JSON, stores both in PostgreSQL, and projects goals and yellow cards into the timeline. Coverage varies by season and can consist of selected matches rather than complete seasons. Importing the complete dataset requires substantial time, network traffic (approximately 12 GiB uncompressed), and database space. Season dates describe the first and last **available matches**, not necessarily the actual season bounds. Competition and season status are unknown when not supplied by the source; `ZZ` means the competition country is unavailable or multinational.
+
+The worker commits each season and each match separately. Re-run it after interruption: matching `last_updated` values skip previously imported event and lineup files. Use `--refresh-events` to re-download them when necessary; upstream corrections do not always change the metadata timestamp. Do not run multiple workers against the same database. Existing fixture links from the original sample are preserved. Source kickoff dates and times have no supplied time zone, so they are displayed as source times instead of being presented as UTC; previously verified UTC times retain local-browser rendering. StatsBomb's README permits use for research projects and genuine interest in football analytics. When publishing, sharing, or distributing analysis based on this data, state StatsBomb as the source and use the logo from its [Media Pack](https://statsbomb.com/media-pack/). `FootballDbContext` validates external identity targets and match/team-season participation when saving through the application; these polymorphic cross-row checks are not database constraints and do not protect writes that bypass the application. Admin/import APIs, authentication, deployment hardening and the rest of the design are not yet implemented. Do not expose this prototype publicly or use it for production data.
 
 See [architecture](./ARCHITECTURE.md) for the implemented system structure and [phase plans](./PHASES.md) for remaining work and release gates.
 
-Synthetic-data scope and the explicitly blocked source/provider decisions are recorded in [PROJECT_DECISIONS.md](./PROJECT_DECISIONS.md). Do not connect or assume a live football provider until that provider and its rights have been selected and documented.
+The selected source and its terms are recorded in [PROJECT_DECISIONS.md](./PROJECT_DECISIONS.md). This uses historical open data, not a live feed.
 
 ## Prerequisites
 
@@ -28,7 +32,7 @@ Synthetic-data scope and the explicitly blocked source/provider decisions are re
 
    Its format is `Host=localhost;Port=5432;Database=<database>;Username=<user>;Password=<password>`. Do not commit credentials. Use separate least-privilege runtime and migration roles outside a disposable local environment.
 
-2. From this directory, apply the migration explicitly, then load the synthetic data:
+2. From this directory, apply the migration explicitly, then import StatsBomb Open Data (requires an internet connection and significant storage):
 
    ```powershell
    dotnet restore FormationFootballPlatform.sln
@@ -36,7 +40,7 @@ Synthetic-data scope and the explicitly blocked source/provider decisions are re
    dotnet run --project src\FormationFootball.Ingestion.Worker
    ```
 
-   Repeat the loader to verify the demo records are not duplicated. It is intended for local demos only. Review migration SQL with `dotnet ef migrations script --project src\FormationFootball.Infrastructure --startup-project src\FormationFootball.Infrastructure` before deploying it.
+   The catalogue is imported first, followed by match data. Progress is printed per match. Ctrl+C stops the importer; rerunning the same command resumes it. `dotnet run --project src\FormationFootball.Ingestion.Worker -- --max-matches 0` imports the catalogue only; `--max-matches 10` processes at most ten pending event/lineup files per run. Add `--refresh-events` to refresh already imported match files. Match timelines identify event data that has not yet been imported. Review migration SQL with `dotnet ef migrations script --project src\FormationFootball.Infrastructure --startup-project src\FormationFootball.Infrastructure` before deploying it.
 
 3. Start the API in that terminal:
 
@@ -60,19 +64,24 @@ Synthetic-data scope and the explicitly blocked source/provider decisions are re
 
 - `GET /api/v1/competitions?country=GB&type=league&active=true&pageSize=100&cursor=<cursor>`: competitions optionally filtered by exact country code, type and active flag, ordered by name and ID. Results include `type` and `isActive`.
 - `GET /api/v1/competitions/<uuid>`: one competition with a `seasonsUrl` link; a missing competition returns HTTP 404 problem details.
-- `GET /api/v1/seasons?competitionId=<uuid>&status=active&pageSize=100&cursor=<cursor>`: seasons optionally filtered by competition and status (`upcoming`, `active`, or `completed`), ordered by descending start date and ID. The response includes each season's status.
+- `GET /api/v1/seasons?competitionId=<uuid>&status=active&pageSize=100&cursor=<cursor>`: seasons optionally filtered by competition and status (`upcoming`, `active`, `completed`, or `unknown`), ordered by descending start date and ID. The response includes each season's status.
 - `GET /api/v1/teams?seasonId=<uuid>&competitionId=<uuid>&country=GB&q=city&pageSize=20&cursor=<cursor>`: teams optionally filtered by season participation, competition participation, exact country code, and case-insensitive name substring; ordered by name and ID. Search text is trimmed. Results include name, short name and country code.
 - `GET /api/v1/teams/<uuid>`: one team's canonical profile fields; a missing team returns HTTP 404 problem details.
 - `GET /api/v1/players?q=alex&pageSize=20&cursor=<cursor>`: players optionally filtered by a trimmed, case-insensitive display-name substring; ordered by display name and ID. Results include display name, first/last name, birth date and nationality code. Roster-based filters are not available until that relationship is implemented.
 - `GET /api/v1/players/<uuid>`: one player's canonical profile fields; a missing player returns HTTP 404 problem details.
-- `GET /api/v1/matches?seasonId=<uuid>&teamId=<uuid>&status=finished&from=<timestamp>&to=<timestamp>&pageSize=20&cursor=<cursor>`: fixtures optionally filtered by season, either participating team, status (`scheduled`, `postponed`, `cancelled`, or `finished`), and kickoff time. `from` is inclusive and `to` is exclusive; timestamps must be ISO 8601 with an explicit UTC offset and are normalized to UTC. Ordered by UTC kickoff then ID. Page size is 1–100; repeat filters when using `nextCursor`. A null cursor means the last page.
-- `GET /api/v1/matches/<uuid>`: one match with canonical home/away teams and optional score; a missing match returns HTTP 404 problem details.
+- `GET /api/v1/matches?seasonId=<uuid>&teamId=<uuid>&status=finished&from=<timestamp>&to=<timestamp>&pageSize=20&cursor=<cursor>`: fixtures optionally filtered by season, either participating team, status (`scheduled`, `postponed`, `cancelled`, or `finished`), and UTC kickoff time. `from` is inclusive and `to` is exclusive; timestamps must be ISO 8601 with an explicit UTC offset. A UTC date filter excludes matches whose UTC kickoff is unknown. Results are ordered by UTC kickoff when known, otherwise by source date/time as a sorting key, then ID; this is not a globally precise chronological ordering across time zones.
+- `GET /api/v1/matches/<uuid>`: one match with canonical home/away teams, optional score, an ordered event timeline, and player totals derived from those events; a missing match returns HTTP 404 problem details.
+- `GET /api/v1/matches/<uuid>/events`: the complete imported StatsBomb event array as JSON, or HTTP 404 if the file is not yet imported.
+
+Match list and detail responses include each team's name and nullable `countryCode`.
 
 All list endpoints return `{ "items": [...], "nextCursor": "..." }`; `pageSize` defaults to 20 and must be 1–100. Pass `nextCursor` to retrieve the following page; a null cursor means the last page. Invalid season or match statuses, team IDs, date ranges, active values, page sizes, and malformed or wrong-endpoint cursors return HTTP 400 problem details. Competition country and type filters and team country filters use exact matches. Team and player search filters use trimmed, case-insensitive name substrings. Data is read-only; there are no admin endpoints. These preliminary contracts are not yet the full design-plan API.
 
 Every API response includes `X-Correlation-ID`. Clients may provide a non-empty, control-character-free ID up to 64 characters; otherwise the API generates a UUID. Use the response header to correlate logs and support requests.
 
-The current match statuses are `scheduled`, `postponed`, `cancelled`, and `finished`; only finished matches carry nonnegative scores. Season statuses are `upcoming`, `active`, and `completed`, with `active` as the default.
+The current match statuses are `scheduled`, `postponed`, `cancelled`, and `finished`; only finished matches carry nonnegative scores. Season statuses are `upcoming`, `active`, `completed`, and `unknown`. Imported data is attributed in the UI to [StatsBomb Open Data](https://github.com/statsbomb/open-data).
+
+National-team flags shown in the fixture list, match details, team directory and profiles are unmodified [Twemoji graphics](https://github.com/twitter/twemoji), copyright Twitter, Inc. and other contributors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They are country flags, not official team crests.
 
 ## Checks
 
@@ -89,4 +98,4 @@ For PostgreSQL integration tests, use a disposable database named `formationfoot
 dotnet test tests\FormationFootball.Tests\FormationFootball.Tests.csproj --filter "Category=Integration"
 ```
 
-Each test creates and removes its own uniquely named schema. The tests exercise migrations, database constraints, application-boundary referential validation, and demo-loader replay; they fail if the connection string is missing or names a different database. Contract tests, accessible browser flows, CI and operational validation are still required before release; see the phase plans.
+Each test creates and removes its own uniquely named schema. The tests exercise migrations, database constraints, application-boundary referential validation, and importer interruption/replay using a stubbed StatsBomb source; they fail if the connection string is missing or names a different database. Contract tests, accessible browser flows, CI and operational validation are still required before release; see the phase plans.

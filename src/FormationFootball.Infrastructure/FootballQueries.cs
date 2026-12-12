@@ -12,8 +12,9 @@ public sealed class FootballQueries(FootballDbContext db) : IFootballQueries
 {
     private static readonly Expression<Func<Match, MatchDto>> MatchProjection = x =>
         new MatchDto(x.Id, x.SeasonId, x.KickoffUtc, x.Status,
-            new TeamDto(x.HomeTeam.Id, x.HomeTeam.Name), new TeamDto(x.AwayTeam.Id, x.AwayTeam.Name),
-            x.HomeScore == null ? null : new ScoreDto(x.HomeScore.Value, x.AwayScore!.Value));
+            new TeamDto(x.HomeTeam.Id, x.HomeTeam.Name, x.HomeTeam.CountryCode), new TeamDto(x.AwayTeam.Id, x.AwayTeam.Name, x.AwayTeam.CountryCode),
+            x.HomeScore == null ? null : new ScoreDto(x.HomeScore.Value, x.AwayScore!.Value),
+            x.KickoffLocalDate, x.KickoffLocalTime);
 
     public async Task<Page<CompetitionDto>> Competitions(
         string? country,
@@ -166,15 +167,24 @@ public sealed class FootballQueries(FootballDbContext db) : IFootballQueries
         if (cursor is not null)
         {
             var (kickoff, id) = MatchCursor.Decode(cursor);
-            query = query.Where(x => x.KickoffUtc > kickoff || (x.KickoffUtc == kickoff && x.Id.CompareTo(id) > 0));
+            query = query.Where(x => x.KickoffSortUtc > kickoff || (x.KickoffSortUtc == kickoff && x.Id.CompareTo(id) > 0));
         }
 
-        var rows = await query.OrderBy(x => x.KickoffUtc).ThenBy(x => x.Id).Take(pageSize + 1)
-            .Select(MatchProjection)
+        var rows = await query.OrderBy(x => x.KickoffSortUtc).ThenBy(x => x.Id).Take(pageSize + 1)
+            .Select(x => new
+            {
+                Match = new MatchDto(x.Id, x.SeasonId, x.KickoffUtc, x.Status,
+                    new TeamDto(x.HomeTeam.Id, x.HomeTeam.Name, x.HomeTeam.CountryCode),
+                    new TeamDto(x.AwayTeam.Id, x.AwayTeam.Name, x.AwayTeam.CountryCode),
+                    x.HomeScore == null ? null : new ScoreDto(x.HomeScore.Value, x.AwayScore!.Value),
+                    x.KickoffLocalDate, x.KickoffLocalTime),
+                x.KickoffSortUtc
+            })
             .ToListAsync(ct);
         var hasMore = rows.Count > pageSize;
         if (hasMore) rows.RemoveAt(rows.Count - 1);
-        return new Page<MatchDto>(rows, hasMore ? MatchCursor.Encode(rows[^1].KickoffUtc, rows[^1].Id) : null);
+        return new Page<MatchDto>(rows.Select(x => x.Match).ToList(),
+            hasMore ? MatchCursor.Encode(rows[^1].KickoffSortUtc, rows[^1].Match.Id) : null);
     }
 
     public Task<MatchDto?> Match(Guid id, CancellationToken ct) =>
@@ -182,6 +192,66 @@ public sealed class FootballQueries(FootballDbContext db) : IFootballQueries
             .Where(x => x.Id == id)
             .Select(MatchProjection)
             .SingleOrDefaultAsync(ct);
+
+    public async Task<MatchDetailDto?> MatchDetail(Guid id, CancellationToken ct)
+    {
+        var match = await db.Matches.AsNoTracking()
+            .Where(x => x.Id == id)
+            .Select(x => new MatchDetailDto(
+                x.Id,
+                x.SeasonId,
+                x.KickoffUtc,
+                x.Status,
+                new TeamDto(x.HomeTeam.Id, x.HomeTeam.Name, x.HomeTeam.CountryCode),
+                new TeamDto(x.AwayTeam.Id, x.AwayTeam.Name, x.AwayTeam.CountryCode),
+                x.HomeScore == null ? null : new ScoreDto(x.HomeScore.Value, x.AwayScore!.Value),
+                Array.Empty<MatchEventDto>(),
+                Array.Empty<PlayerMatchSummaryDto>(),
+                x.KickoffLocalDate, x.KickoffLocalTime,
+                db.StatsBombMatchData.Any(data => data.MatchId == x.Id)))
+            .SingleOrDefaultAsync(ct);
+        if (match is null) return null;
+
+        var events = await (
+            from matchEvent in db.MatchEvents.AsNoTracking()
+            join player in db.Players.AsNoTracking()
+                on matchEvent.PlayerId equals player.Id into playerRows
+            from player in playerRows.DefaultIfEmpty()
+            where matchEvent.MatchId == id
+            orderby matchEvent.Minute, matchEvent.Id
+            select new
+            {
+                matchEvent.Id,
+                matchEvent.TeamId,
+                matchEvent.PlayerId,
+                PlayerName = player == null ? null : player.DisplayName,
+                matchEvent.Minute,
+                matchEvent.Type,
+                matchEvent.Detail
+            }).ToListAsync(ct);
+
+        var eventDtos = events.Select(x => new MatchEventDto(
+            x.Id, x.TeamId, x.PlayerId, x.PlayerName, x.Minute, x.Type, x.Detail)).ToList();
+
+        var playerSummaries = events
+            .Where(x => x.PlayerId.HasValue)
+            .GroupBy(x => new { PlayerId = x.PlayerId!.Value, x.PlayerName, x.TeamId })
+            .Select(group => new PlayerMatchSummaryDto(
+                group.Key.PlayerId,
+                group.Key.PlayerName ?? "Unknown player",
+                group.Key.TeamId,
+                group.Count(x => x.Type == MatchEventType.Goal),
+                group.Count(x => x.Type == MatchEventType.YellowCard)))
+            .OrderByDescending(x => x.Goals)
+            .ThenBy(x => x.PlayerName)
+            .ToList();
+
+        return match with { Events = eventDtos, PlayerSummaries = playerSummaries };
+    }
+
+    public Task<string?> StatsBombEvents(Guid matchId, CancellationToken ct) =>
+        db.StatsBombMatchData.AsNoTracking().Where(x => x.MatchId == matchId)
+            .Select(x => x.EventsJson).SingleOrDefaultAsync(ct);
 }
 
 public static class CatalogCursor
