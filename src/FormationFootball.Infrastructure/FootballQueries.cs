@@ -14,7 +14,7 @@ public sealed class FootballQueries(FootballDbContext db) : IFootballQueries
         new MatchDto(x.Id, x.SeasonId, x.KickoffUtc, x.Status,
             new TeamDto(x.HomeTeam.Id, x.HomeTeam.Name, x.HomeTeam.CountryCode), new TeamDto(x.AwayTeam.Id, x.AwayTeam.Name, x.AwayTeam.CountryCode),
             x.HomeScore == null ? null : new ScoreDto(x.HomeScore.Value, x.AwayScore!.Value),
-            x.KickoffLocalDate, x.KickoffLocalTime);
+            x.KickoffLocalDate, x.KickoffLocalTime, x.Round);
 
     public async Task<Page<CompetitionDto>> Competitions(
         string? country,
@@ -113,6 +113,39 @@ public sealed class FootballQueries(FootballDbContext db) : IFootballQueries
             .Select(x => new TeamDetailDto(x.Id, x.Name, x.ShortName, x.CountryCode))
             .SingleOrDefaultAsync(ct);
 
+    public async Task<SeasonOverviewDto?> SeasonOverview(Guid id, CancellationToken ct)
+    {
+        var season = await (from s in db.Seasons.AsNoTracking()
+                            join c in db.Competitions.AsNoTracking() on s.CompetitionId equals c.Id
+                            where s.Id == id
+                            select new
+                            {
+                                Season = new SeasonDto(s.Id, s.CompetitionId, s.Name, s.Status, s.StartDate, s.EndDate),
+                                Competition = new CompetitionDto(c.Id, c.Name, c.CountryCode, c.Type, c.IsActive)
+                            }).SingleOrDefaultAsync(ct);
+        if (season is null) return null;
+        var matches = await db.Matches.AsNoTracking().Where(x => x.SeasonId == id)
+            .OrderBy(x => x.KickoffSortUtc).ThenBy(x => x.Id).Select(MatchProjection).ToListAsync(ct);
+        var stages = matches.GroupBy(x => string.IsNullOrWhiteSpace(x.Stage) ? "Stage unavailable" : x.Stage)
+            .Select(g => new SeasonStageDto(g.Key!, g.ToList())).ToList();
+        return new SeasonOverviewDto(season.Season, season.Competition, stages);
+    }
+
+    public async Task<TeamHistoryDto?> TeamHistory(Guid id, CancellationToken ct)
+    {
+        if (!await db.Teams.AsNoTracking().AnyAsync(x => x.Id == id, ct)) return null;
+        var seasons = await (from ts in db.TeamSeasons.AsNoTracking()
+                             join s in db.Seasons.AsNoTracking() on ts.SeasonId equals s.Id
+                             join c in db.Competitions.AsNoTracking() on s.CompetitionId equals c.Id
+                             where ts.TeamId == id
+                             orderby s.StartDate descending, c.Name
+                             select new TeamSeasonDetailDto(s.Id, s.Name, c.Id, c.Name)).ToListAsync(ct);
+        var matches = await db.Matches.AsNoTracking().Where(x => x.HomeTeamId == id || x.AwayTeamId == id)
+            .OrderByDescending(x => x.KickoffSortUtc).ThenBy(x => x.Id).Take(10)
+            .Select(MatchProjection).ToListAsync(ct);
+        return new TeamHistoryDto(seasons, matches);
+    }
+
     public async Task<Page<PlayerCatalogDto>> Players(
         string? search,
         string? cursor,
@@ -148,6 +181,16 @@ public sealed class FootballQueries(FootballDbContext db) : IFootballQueries
                 x.Id, x.DisplayName, x.FirstName, x.LastName, x.BirthDate, x.NationalityCode))
             .SingleOrDefaultAsync(ct);
 
+    public async Task<PlayerHighlightsDto?> PlayerHighlights(Guid id, CancellationToken ct)
+    {
+        if (!await db.Players.AsNoTracking().AnyAsync(x => x.Id == id, ct)) return null;
+        var events = db.MatchEvents.AsNoTracking().Where(x => x.PlayerId == id);
+        var goals = await events.CountAsync(x => x.Type == MatchEventType.Goal, ct);
+        var yellowCards = await events.CountAsync(x => x.Type == MatchEventType.YellowCard, ct);
+        var matches = await events.Select(x => x.MatchId).Distinct().CountAsync(ct);
+        return new PlayerHighlightsDto(goals, yellowCards, matches);
+    }
+
     public async Task<Page<MatchDto>> Matches(
         Guid? seasonId,
         Guid? teamId,
@@ -177,7 +220,7 @@ public sealed class FootballQueries(FootballDbContext db) : IFootballQueries
                     new TeamDto(x.HomeTeam.Id, x.HomeTeam.Name, x.HomeTeam.CountryCode),
                     new TeamDto(x.AwayTeam.Id, x.AwayTeam.Name, x.AwayTeam.CountryCode),
                     x.HomeScore == null ? null : new ScoreDto(x.HomeScore.Value, x.AwayScore!.Value),
-                    x.KickoffLocalDate, x.KickoffLocalTime),
+                    x.KickoffLocalDate, x.KickoffLocalTime, x.Round),
                 x.KickoffSortUtc
             })
             .ToListAsync(ct);

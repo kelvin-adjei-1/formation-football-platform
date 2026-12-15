@@ -1,5 +1,5 @@
 <div class="page-shell">
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <a appSkipLink class="skip-link" href="#main-content">Skip to main content</a>
   <header class="masthead">
     <a class="brand" routerLink="/" aria-label="Formation Football Platform home">
       <span class="mark">F</span><span>FORMATION <small>FOOTBALL PLATFORM</small></span>
@@ -30,7 +30,7 @@
           <ul class="catalog-list" aria-label="Competition seasons">
             @for (season of seasons(); track season.id) {
               <li>
-                <a class="catalog-card" routerLink="/" [queryParams]="{ competitionId: competition.id, seasonId: season.id }">
+                <a class="catalog-card" [routerLink]="['/seasons', season.id]">
                   <span>
                     <strong>{{ season.name }}</strong>
                     <span class="meta">{{ season.startDate }} – {{ season.endDate }}</span>

@@ -11,6 +11,11 @@ main { width: min(100% - 48px, 900px); margin: 48px auto auto; }
 h1 { margin: 8px 0 12px; font-size: clamp(36px, 5vw, 52px); letter-spacing: -.04em; }
 h2 { margin: 40px 0 16px; font-size: 24px; letter-spacing: -.03em; }
 .intro { color: #52637a; line-height: 1.6; }
+.coverage-note { padding: 18px 20px; border-left: 4px solid #c69a48; background: #f3efe4; color: #60491c; line-height: 1.6; font-size: 14px; }
+.stage-list { margin-top: 0; }
+.stage-score { flex: none; padding: 8px 12px; border-radius: 6px; background: #172a46; color: #fff; font-weight: 800; white-space: nowrap; }
+.stage-teams { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.stage-teams app-team-image { width: 26px; height: 26px; border-radius: 50%; background: #e8edf3; font-size: 13px; }
 .catalog-list { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid #dce2e9; }
 .catalog-card { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 22px; color: #1c2f48; background: #fff; border-bottom: 1px solid #dce2e9; text-decoration: none; }
 .catalog-card:hover { background: #f5f6f8; }

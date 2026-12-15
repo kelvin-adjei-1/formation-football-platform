@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
-import { CompetitionCatalogPage, CompetitionDetailPage } from './competition-pages';
+import { CompetitionCatalogPage, CompetitionDetailPage, SeasonDetailPage } from './competition-pages';
 
 describe('competition pages', () => {
   it('shows loading and empty states for the competition catalog', async () => {
@@ -55,7 +55,7 @@ describe('competition pages', () => {
     http.verify();
   });
 
-  it('loads competition seasons and links a selected season to filtered fixtures', async () => {
+  it('loads competition seasons and links to the season overview', async () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
     });
@@ -78,7 +78,42 @@ describe('competition pages', () => {
 
     expect(harness.routeNativeElement?.textContent).toContain('Alpha League');
     const seasonLink = harness.routeNativeElement?.querySelector<HTMLAnchorElement>('.catalog-card');
-    expect(seasonLink?.getAttribute('href')).toBe('/?competitionId=c1&seasonId=s1');
+    expect(seasonLink?.getAttribute('href')).toBe('/seasons/s1');
+    http.verify();
+  });
+
+  it('shows source stages and explicitly avoids unsupported standings', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/seasons/s1', SeasonDetailPage);
+    http.expectOne('/api/v1/seasons/s1').flush({
+      season: { id: 's1', name: '2026', startDate: '2026-01-01', endDate: '2026-02-01' },
+      competition: { id: 'c1', name: 'Alpha Cup' },
+      stages: [{ name: 'Final', matches: [{
+        id: 'm1', kickoffLocalDate: '2026-02-01', kickoffLocalTime: null,
+        home: { name: 'Home' }, away: { name: 'Away' }, score: { home: 2, away: 1 },
+      }] }],
+    });
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('Final');
+    expect(harness.routeNativeElement?.textContent).toContain('official standings');
+    expect(harness.routeNativeElement?.querySelector('.catalog-card')?.getAttribute('href')).toBe('/matches/m1');
+    http.verify();
+  });
+
+  it('shows a missing season', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/seasons/missing', SeasonDetailPage);
+    http.expectOne('/api/v1/seasons/missing').flush({}, { status: 404, statusText: 'Not Found' });
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('This season could not be found.');
     http.verify();
   });
 

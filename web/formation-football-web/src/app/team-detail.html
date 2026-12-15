@@ -1,5 +1,5 @@
 <div class="detail-shell">
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <a appSkipLink class="skip-link" href="#main-content">Skip to main content</a>
   <header class="masthead">
     <a class="brand" routerLink="/" aria-label="Formation Football Platform home">
       <span class="mark">F</span><span>FORMATION <small>FOOTBALL PLATFORM</small></span>
@@ -34,6 +34,33 @@
             <p class="state">No additional profile information is available.</p>
           }
         </article>
+        <h2>Historical participation</h2>
+        <p class="history-note">Only competitions and matches available in StatsBomb Open Data are shown; this is not a current squad or complete history.</p>
+        @if (historyLoading()) {
+          <p role="status">Loading team history…</p>
+        } @else if (historyError()) {
+          <p class="notice" role="alert">Team history is unavailable. <button type="button" (click)="loadHistory()">Try again</button></p>
+        } @else if (history(); as history) {
+          @if (history.seasons.length === 0) {
+            <p class="history-note">No season participation is available.</p>
+          } @else {
+            <ul class="history-list">
+              @for (season of history.seasons; track season.seasonId) {
+                <li><a [routerLink]="['/seasons', season.seasonId]">{{ season.competitionName }} · {{ season.seasonName }}</a></li>
+              }
+            </ul>
+          }
+          <h2>Recent available matches</h2>
+          @if (history.recentMatches.length === 0) {
+            <p class="history-note">No matches are available.</p>
+          } @else {
+            <ul class="history-list">
+              @for (match of history.recentMatches; track match.id) {
+                <li><a [routerLink]="['/matches', match.id]">{{ match.home.name }} {{ match.score ? match.score.home + ' – ' + match.score.away : 'vs' }} {{ match.away.name }}</a> <span>{{ match.kickoffLocalDate || (match.kickoffUtc || '').slice(0, 10) }}</span></li>
+              }
+            </ul>
+          }
+        }
       }
     </section>
   </main>
