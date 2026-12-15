@@ -1,0 +1,47 @@
+<div class="page-shell">
+  <a appSkipLink class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="masthead">
+    <a class="brand" routerLink="/" aria-label="Formation Football Platform home">
+      <span class="mark">F</span><span>FORMATION <small>FOOTBALL PLATFORM</small></span>
+    </a>
+    <span class="tag">SEASON OVERVIEW</span>
+  </header>
+  <main id="main-content" tabindex="-1">
+    @if (loading()) {
+      <div class="state" role="status">Loading season…</div>
+    } @else if (error() === 'not-found') {
+      <div class="state" role="alert">This season could not be found.</div>
+    } @else if (error() === 'unavailable') {
+      <p class="notice" role="alert">Season details are unavailable. <button type="button" (click)="retry()">Try again</button></p>
+    } @else if (season(); as data) {
+      <a class="back-link" [routerLink]="['/competitions', data.competition.id]">← Back to {{ data.competition.name }}</a>
+      <p class="eyebrow">COMPETITION / SEASON</p>
+      <h1>{{ data.competition.name }} <span>{{ data.season.name }}</span></h1>
+      <p class="intro">Available matches: {{ data.season.startDate }} – {{ data.season.endDate }}. StatsBomb coverage may be incomplete.</p>
+      <a [routerLink]="['/']" [queryParams]="{ competitionId: data.competition.id, seasonId: data.season.id }">View these matches in the match centre</a>
+      <p class="coverage-note">The competition format, official standings, promotion and relegation rules are not available from this dataset. Stage names and scores below are source-provided; ties and shootout outcomes are not inferred.</p>
+      @if (data.stages.length === 0) {
+        <p class="state">No matches are available for this season.</p>
+      } @else {
+        @for (stage of data.stages; track stage.name) {
+          <section [attr.aria-label]="stage.name">
+            <h2>{{ stage.name }}</h2>
+            <ul class="catalog-list stage-list">
+              @for (match of stage.matches; track match.id) {
+                <li>
+                  <a class="catalog-card" [routerLink]="['/matches', match.id]">
+                    <span><strong class="stage-teams"><app-team-image [team]="match.home" /> {{ match.home.name }} vs <app-team-image [team]="match.away" /> {{ match.away.name }}</strong>
+                      <span class="meta">{{ match.kickoffLocalDate || (match.kickoffUtc || '').slice(0, 10) }} @if (match.kickoffLocalTime) { · {{ match.kickoffLocalTime.slice(0, 5) }} source time }</span>
+                    </span>
+                    <span class="stage-score">{{ match.score ? match.score.home + ' – ' + match.score.away : 'vs' }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      }
+    }
+  </main>
+  <app-site-footer />
+</div>

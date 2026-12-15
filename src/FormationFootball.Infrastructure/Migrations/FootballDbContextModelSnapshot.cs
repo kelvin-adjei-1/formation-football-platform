@@ -352,6 +352,9 @@ namespace FormationFootball.Infrastructure.Migrations
                     b.Property<Guid>("MatchId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("DataVersion")
+                        .HasColumnType("text");
+
                     b.Property<string>("EventsJson")
                         .IsRequired()
                         .HasColumnType("jsonb");
@@ -359,6 +362,9 @@ namespace FormationFootball.Infrastructure.Migrations
                     b.Property<string>("LineupJson")
                         .IsRequired()
                         .HasColumnType("jsonb");
+
+                    b.Property<DateTimeOffset?>("RetrievedAtUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("SourceVersion")
                         .HasColumnType("text");

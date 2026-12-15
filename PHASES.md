@@ -4,17 +4,21 @@ The [software design plan](./FormationFootballPlatform_Software_Design_Plan.pdf)
 
 ## Phase 0 — discovery and decisions
 
-**Status:** Partially decided. The synthetic-only MVP scope, local audience, UTC/kickoff policy, canonical status rules, neutral-venue non-support, synthetic identity policy, and deferred public/auth/import behavior are recorded in [PROJECT_DECISIONS.md](./PROJECT_DECISIONS.md). Live-provider rights, provider selection, hosting/budget, identity-provider roles, and availability/backup/retention targets remain open.
+**Status:** Partially decided. The local historical StatsBomb source, its reviewed terms, the project owner's stated permission, identity and kickoff policies, and deferred public/auth behavior are recorded in [PROJECT_DECISIONS.md](./PROJECT_DECISIONS.md). Rights for other users, additional providers, hosting/budget, identity-provider roles, and availability/backup/retention targets remain open.
 
 **Work:** Confirm user journeys, scope, data license and redistribution rights, season naming and timezone conventions, neutral-venue behavior, identity and merge policy, hosting/budget, backup requirements, and public versus authenticated reads. Record material decisions before bringing in real data.
 
 **Exit:** Agreed MVP acceptance criteria, source terms, ownership and prioritized backlog; development and staging environments identified.
 
+## Recent verification
+
+On 2026-12-14, all 8 PostgreSQL integration tests passed against an isolated, disposable local PostgreSQL 17.6 cluster. After adding rejection and resume coverage, the full .NET suite passed: 38 tests, including 9 PostgreSQL integration tests. The tests used unique schemas and a stubbed source; both temporary clusters were stopped and removed afterward. This does not constitute a production-data or staging validation.
+
 ## Phase 1 — canonical foundation
 
-**Status:** Partial: canonical player and team-season entities, source identity crosswalk, normalized-name indexes, audit timestamps, additive migrations, application-boundary identity/participation validation, and the selected season/match status rules are implemented. PostgreSQL integration tests cover migration from empty and prior schemas, constraints, seed replay, validation rules, and cursor ordering. An idempotent full migration script has been generated at `migrations-review.sql` for review.
+**Status:** Partial: canonical player and team-season entities, source identity crosswalk, normalized-name indexes, audit timestamps, additive migrations, application-boundary identity/participation validation, and the selected season/match status rules are implemented. PostgreSQL integration tests cover migration from empty and prior schemas, constraints, seed replay, validation rules, and cursor ordering. The reviewed idempotent script at [migrations-review.sql](./migrations-review.sql) now includes all seven migrations. Its schema changes replace indexes/constraints and add nullable provenance fields; the script contains no table/column drops or row-level deletes/updates. Applying changes remains an explicit migration release action.
 
-**Work:** Continue reviewing generated migration SQL and applying schema changes through an explicit migration release process.
+**Work:** Apply reviewed schema changes through an explicit migration release process.
 
 **Exit:** All Volume 1 entities and rules implemented; PostgreSQL integration tests verify constraints and migrations on clean and previous schemas; seed supports a complete competition-to-match demonstration.
 
@@ -22,7 +26,7 @@ The [software design plan](./FormationFootballPlatform_Software_Design_Plan.pdf)
 
 **Depends on:** Phase 0 source rights and Phase 1 identity/schema decisions.
 
-**Status:** Blocked on provider selection. A real feed, its license, attribution/redistribution terms, rate limits, and retention policy have not been selected. The project remains synthetic-only and must not assume or connect an external provider. Source-independent synthetic contract fixtures and the existing demo loader can continue, but they are not a production ingestion pipeline.
+**Status:** Partial: a resumable StatsBomb Open Data importer loads the catalogue and match event/lineup files locally. A bounded `--dry-run --max-matches N` mode validates the full catalogue and match metadata plus at most N event/lineup pairs, without requiring or accessing a database. The worker requires an explicit `--reject-report` path, stops at the first malformed or inconsistent source record, and writes a versioned JSON report without overwriting an existing report; previously committed season/match transactions remain. Focused tests cover dry-run bounds/no-provider behavior and reject context/report writing; a PostgreSQL integration test verifies a rejected match leaves prior imports intact, resumes successfully, and preserves stored data after a rejected refresh. The source agreement is restricted; public deployment requires the applicable express permission and branding review. Provenance for previous imports is incomplete and operational hardening, retention and rate-limit policies remain open.
 
 **Work:** Select one permitted source and record terms, retention and attribution. Build a separate worker with input validation, source-scoped identity mapping, transactional idempotent upserts, batch/record audit, reject reports, retry/checkpoint behavior and synthetic contract fixtures. Add a dry-run and operator workflow.
 
@@ -30,7 +34,7 @@ The [software design plan](./FormationFootballPlatform_Software_Design_Plan.pdf)
 
 ## Phase 3 — read API
 
-**Status:** Partial: competition, season, team, player and match list endpoints support stable cursor pagination; competitions filter by country, type and active flag, and competition details link to seasons; seasons filter by competition and status; teams filter by season, competition, country and name and have a profile detail endpoint; players filter by display-name search and have a profile detail endpoint; matches filter by season, team, status, and a half-open UTC kickoff range; match detail reads include canonical teams and score. PostgreSQL cursor/filter/detail tests pass. Each GET operation has named OpenAPI metadata, typed success schemas, and documented 400/404 Problem Details responses; the generated document was runtime-verified. The API preserves or generates `X-Correlation-ID` for every response. Composite indexes for catalog/season/team/player cursor keys are migrated, alongside existing match and participation indexes. Live indexed query-plan verification, access policy, and consistent validation remain outstanding.
+**Status:** Partial: competition, season, team, player and match list endpoints support stable cursor pagination; competitions filter by country, type and active flag, and competition details link to seasons; seasons filter by competition and status; teams filter by season, competition, country and name and have a profile detail endpoint; players filter by display-name search and have a profile detail endpoint; matches filter by season, team, status, and a half-open UTC kickoff range; match detail reads include canonical teams and score. PostgreSQL cursor/filter/detail tests pass. Each GET operation has named OpenAPI metadata, typed success schemas, and documented 400/404 Problem Details responses; the generated document was runtime-verified. Correlation ID middleware preserves valid client IDs and generates UUIDs for missing or invalid values; unit tests cover those cases and the 64-character boundary. Composite indexes for catalog/season/team/player cursor keys are migrated, alongside existing match and participation indexes. Live indexed query-plan verification, access policy, and consistent validation remain outstanding.
 
 **Work:** Complete validation and correlation IDs. Test indexed query plans and access policy.
 
@@ -38,9 +42,9 @@ The [software design plan](./FormationFootballPlatform_Software_Design_Plan.pdf)
 
 ## Phase 4 — Angular experience
 
-**Status:** Partial: fixture browser, paginated competition catalog and detail pages, filtered and paginated team directory with routed profiles, debounced player search with routed player profiles, routed match details, and URL-persisted browse filters exist. Every route provides a skip-to-main-content link, a non-tabbable main landmark for skip-link focus, visible keyboard focus styles, and mobile layouts with touch-sized controls. Synthetic browser validation passed at 1280x800 and 390x844 for the match centre, competition directory, team directory, player profile, and match detail using the disposable database; the first Tab reached the skip link and Enter moved focus to `<main>`. The 390px views had no horizontal overflow. Loading, empty, 503, and 404 states were observed; 503 and not-found states rendered accessible alerts. Loading/empty competition and team-directory checks are covered by component tests, while competition, team, player, and match detail behavior has routed component coverage. A final repeatable browser pass for all detail routes and keyboard-only sequence remained blocked by a browser automation connection timeout. A real provider is not used.
+**Status:** Partial: fixture browser, paginated competition catalog and detail pages, season overviews with source stages, team profiles with historical participation, player highlight totals, match details, and URL-persisted browse filters exist. Browser smoke checks of all eight routes passed at 1280x800 and 390x844 using a temporary local fixture API, with no horizontal overflow. Keyboard checks confirmed that Tab reaches the visible skip link and Enter focuses the main landmark without changing routes; the competition → season → match journey also worked using keyboard navigation. Empty team results and team 404/match 503 alerts rendered as expected. These checks use fixtures, not a live PostgreSQL-backed API; comprehensive runtime integration remains outstanding. The data is historical StatsBomb Open Data with potentially incomplete coverage.
 
-**Work:** Complete keyboard-only and responsive browser validation, and create an authorized import monitor after Phase 2 and Phase 5 access controls exist.
+**Work:** Create an authorized import monitor after Phase 2 and Phase 5 access controls exist.
 
 **Exit:** Users can navigate competition → season → match and browse teams/players, including empty, error and keyboard-only paths. Component tests and a browser smoke test pass at mobile and desktop sizes.
 

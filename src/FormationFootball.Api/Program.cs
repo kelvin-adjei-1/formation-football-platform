@@ -104,6 +104,17 @@ app.MapGet("/api/v1/seasons", async (Guid? competitionId, string? status, string
     .WithDescription("Returns seasons ordered by descending start date and ID. Supports competition and status filters.")
     .Produces<Page<SeasonDto>>(StatusCodes.Status200OK)
     .ProducesProblem(StatusCodes.Status400BadRequest);
+app.MapGet("/api/v1/seasons/{id:guid}", async Task<Results<Ok<SeasonOverviewDto>, ProblemHttpResult>> (
+    Guid id, IFootballQueries queries, CancellationToken ct) =>
+{
+    var season = await queries.SeasonOverview(id, ct);
+    return season is null
+        ? TypedResults.Problem(statusCode: 404, title: "Season not found")
+        : TypedResults.Ok(season);
+})
+    .WithName("GetSeasonOverview").WithTags("Seasons").WithSummary("Get a season and its available stages and matches")
+    .WithDescription("Returns source-provided stages and available matches; does not infer a table or competition rules.")
+    .Produces<SeasonOverviewDto>(StatusCodes.Status200OK).ProducesProblem(StatusCodes.Status404NotFound);
 app.MapGet("/api/v1/teams", async (
     Guid? seasonId,
     Guid? competitionId,
@@ -153,6 +164,14 @@ app.MapGet("/api/v1/teams/{id:guid}", async Task<Results<Ok<TeamDetailDto>, Prob
     .WithDescription("Returns the canonical team profile fields, or 404 when the team does not exist.")
     .Produces<TeamDetailDto>(StatusCodes.Status200OK)
     .ProducesProblem(StatusCodes.Status404NotFound);
+app.MapGet("/api/v1/teams/{id:guid}/history", async Task<Results<Ok<TeamHistoryDto>, ProblemHttpResult>> (
+    Guid id, IFootballQueries queries, CancellationToken ct) =>
+{
+    var history = await queries.TeamHistory(id, ct);
+    return history is null ? TypedResults.Problem(statusCode: 404, title: "Team not found") : TypedResults.Ok(history);
+})
+    .WithName("GetTeamHistory").WithTags("Teams").WithSummary("Get historical team participation and recent matches")
+    .Produces<TeamHistoryDto>(StatusCodes.Status200OK).ProducesProblem(StatusCodes.Status404NotFound);
 app.MapGet("/api/v1/players", async (
     string? q,
     string? cursor,
@@ -199,6 +218,15 @@ app.MapGet("/api/v1/players/{id:guid}", async Task<Results<Ok<PlayerDetailDto>, 
     .WithDescription("Returns the canonical player profile fields, or 404 when the player does not exist.")
     .Produces<PlayerDetailDto>(StatusCodes.Status200OK)
     .ProducesProblem(StatusCodes.Status404NotFound);
+app.MapGet("/api/v1/players/{id:guid}/highlights", async Task<Results<Ok<PlayerHighlightsDto>, ProblemHttpResult>> (
+    Guid id, IFootballQueries queries, CancellationToken ct) =>
+{
+    var highlights = await queries.PlayerHighlights(id, ct);
+    return highlights is null ? TypedResults.Problem(statusCode: 404, title: "Player not found") : TypedResults.Ok(highlights);
+})
+    .WithName("GetPlayerHighlights").WithTags("Players").WithSummary("Get recorded player highlight totals")
+    .WithDescription("Totals include only imported goal and yellow-card events, not complete career statistics or appearances.")
+    .Produces<PlayerHighlightsDto>(StatusCodes.Status200OK).ProducesProblem(StatusCodes.Status404NotFound);
 app.MapGet("/api/v1/matches", async (
     Guid? seasonId,
     string? teamId,

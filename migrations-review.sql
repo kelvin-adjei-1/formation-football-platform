@@ -453,3 +453,206 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211002801_DecemberMatchCentreEvents') THEN
+    CREATE TABLE "MatchEvents" (
+        "Id" uuid NOT NULL,
+        "MatchId" uuid NOT NULL,
+        "TeamId" uuid NOT NULL,
+        "PlayerId" uuid,
+        "Minute" integer NOT NULL,
+        "Type" character varying(30) NOT NULL,
+        "Detail" character varying(200),
+        "CreatedAtUtc" timestamp with time zone NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        "UpdatedAtUtc" timestamp with time zone NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+        CONSTRAINT "PK_MatchEvents" PRIMARY KEY ("Id"),
+        CONSTRAINT ck_match_event_minute CHECK ("Minute" >= 0 AND "Minute" <= 130),
+        CONSTRAINT ck_match_event_type CHECK ("Type" IN ('goal', 'yellow_card')),
+        CONSTRAINT "FK_MatchEvents_Matches_MatchId" FOREIGN KEY ("MatchId") REFERENCES "Matches" ("Id") ON DELETE CASCADE,
+        CONSTRAINT "FK_MatchEvents_Players_PlayerId" FOREIGN KEY ("PlayerId") REFERENCES "Players" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_MatchEvents_Teams_TeamId" FOREIGN KEY ("TeamId") REFERENCES "Teams" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211002801_DecemberMatchCentreEvents') THEN
+    CREATE INDEX "IX_MatchEvents_MatchId_Minute_Id" ON "MatchEvents" ("MatchId", "Minute", "Id");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211002801_DecemberMatchCentreEvents') THEN
+    CREATE INDEX "IX_MatchEvents_PlayerId" ON "MatchEvents" ("PlayerId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211002801_DecemberMatchCentreEvents') THEN
+    CREATE INDEX "IX_MatchEvents_TeamId" ON "MatchEvents" ("TeamId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261211002801_DecemberMatchCentreEvents') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261211002801_DecemberMatchCentreEvents', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    ALTER TABLE "Seasons" DROP CONSTRAINT ck_season_status;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    ALTER TABLE "MatchEvents" DROP CONSTRAINT ck_match_event_minute;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    DROP INDEX "IX_Matches_KickoffUtc_Id";
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    DROP INDEX "IX_Matches_SeasonId_KickoffUtc_Id";
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    ALTER TABLE "Matches" ALTER COLUMN "KickoffUtc" DROP NOT NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    ALTER TABLE "Matches" ADD "KickoffLocalDate" date;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    ALTER TABLE "Matches" ADD "KickoffLocalTime" time without time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    ALTER TABLE "Competitions" ALTER COLUMN "IsActive" DROP NOT NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    ALTER TABLE "Matches" ADD "KickoffSortUtc" timestamp with time zone GENERATED ALWAYS AS (COALESCE("KickoffUtc", ("KickoffLocalDate" + COALESCE("KickoffLocalTime", TIME '00:00')) AT TIME ZONE 'UTC')) STORED NOT NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    CREATE TABLE "StatsBombMatchData" (
+        "MatchId" uuid NOT NULL,
+        "SourceVersion" text,
+        "EventsJson" jsonb NOT NULL,
+        "LineupJson" jsonb NOT NULL,
+        CONSTRAINT "PK_StatsBombMatchData" PRIMARY KEY ("MatchId"),
+        CONSTRAINT "FK_StatsBombMatchData_Matches_MatchId" FOREIGN KEY ("MatchId") REFERENCES "Matches" ("Id") ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    ALTER TABLE "Seasons" ADD CONSTRAINT ck_season_status CHECK ("Status" IN ('upcoming', 'active', 'completed', 'unknown'));
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    ALTER TABLE "MatchEvents" ADD CONSTRAINT ck_match_event_minute CHECK ("Minute" >= 0);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    CREATE INDEX "IX_Matches_KickoffSortUtc_Id" ON "Matches" ("KickoffSortUtc", "Id");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    CREATE INDEX "IX_Matches_SeasonId_KickoffSortUtc_Id" ON "Matches" ("SeasonId", "KickoffSortUtc", "Id");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    ALTER TABLE "Matches" ADD CONSTRAINT ck_match_kickoff CHECK ("KickoffUtc" IS NOT NULL OR "KickoffLocalDate" IS NOT NULL);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212185103_StatsBombFullImport') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261212185103_StatsBombFullImport', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212233044_StatsBombImportProvenance') THEN
+    ALTER TABLE "StatsBombMatchData" ADD "DataVersion" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212233044_StatsBombImportProvenance') THEN
+    ALTER TABLE "StatsBombMatchData" ADD "RetrievedAtUtc" timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261212233044_StatsBombImportProvenance') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261212233044_StatsBombImportProvenance', '10.0.10');
+    END IF;
+END $EF$;
+COMMIT;
+

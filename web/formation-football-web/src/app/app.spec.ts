@@ -25,6 +25,12 @@ describe('match centre', () => {
     expect(skipLink.textContent).toContain('Skip to main content');
     expect(skipLink.getAttribute('href')).toBe('#main-content');
     expect(main.getAttribute('tabindex')).toBe('-1');
+    let mainFocused = false;
+    main.focus = () => { mainFocused = true; };
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+    skipLink.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    expect(mainFocused).toBe(true);
     http.verify();
   });
 

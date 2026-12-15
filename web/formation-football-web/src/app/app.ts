@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { TeamImage } from './team-image';
 import { SiteFooter } from './site-footer';
+import { SkipLink } from './skip-link';
 
 interface Competition { id: string; name: string; countryCode: string; type: string | null; isActive: boolean | null }
 interface Season { id: string; competitionId: string; name: string; status: string; startDate: string; endDate: string }
@@ -18,7 +19,7 @@ interface Page<T> { items: T[]; nextCursor: string | null }
 
 @Component({
   selector: 'app-match-centre',
-  imports: [DatePipe, RouterLink, TeamImage, SiteFooter],
+  imports: [DatePipe, RouterLink, TeamImage, SiteFooter, SkipLink],
   templateUrl: './app.html',
   styleUrls: ['./app.css', './app-hero.css'],
 })

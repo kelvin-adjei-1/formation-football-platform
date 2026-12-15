@@ -21,12 +21,18 @@ describe('team detail page', () => {
     http.expectOne('/api/v1/teams/t1').flush({
       id: 't1', name: 'North City', shortName: 'NC', countryCode: 'GB',
     });
+    http.expectOne('/api/v1/teams/t1/history').flush({
+      seasons: [{ seasonId: 's1', seasonName: '2026', competitionName: 'Alpha Cup' }],
+      recentMatches: [{ id: 'm1', kickoffLocalDate: '2026-02-01', home: { name: 'North City' }, away: { name: 'Away' }, score: { home: 2, away: 1 } }],
+    });
     harness.detectChanges();
 
     const root = harness.routeNativeElement!;
     expect(root.textContent).toContain('North City');
     expect(root.textContent).toContain('NC');
     expect(root.textContent).toContain('GB');
+    expect(root.textContent).toContain('Alpha Cup');
+    expect(root.querySelector('.history-list a')?.getAttribute('href')).toBe('/seasons/s1');
     expect(root.querySelector('.back-link')?.getAttribute('href'))
       .toBe('/teams?competitionId=c1&seasonId=s1&country=GB&q=north');
     http.verify();
@@ -61,6 +67,7 @@ describe('team detail page', () => {
     http.expectOne('/api/v1/teams/t1').flush({
       id: 't1', name: 'Iran', shortName: 'Iran', countryCode: 'IR',
     });
+    http.expectOne('/api/v1/teams/t1/history').flush({ seasons: [], recentMatches: [] });
     harness.detectChanges();
 
     const root = harness.routeNativeElement!;
@@ -85,6 +92,7 @@ describe('team detail page', () => {
     http.expectOne('/api/v1/teams/t1').flush({
       id: 't1', name: 'Paris FC', shortName: null, countryCode: 'FR',
     });
+    http.expectOne('/api/v1/teams/t1/history').flush({ seasons: [], recentMatches: [] });
     harness.detectChanges();
 
     expect(harness.routeNativeElement?.querySelector('.team-image img')).toBeNull();
