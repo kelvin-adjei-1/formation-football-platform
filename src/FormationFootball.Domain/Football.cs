@@ -115,6 +115,8 @@ public sealed class StatsBombMatchData
 {
     public Guid MatchId { get; set; }
     public string? SourceVersion { get; set; }
+    public string? DataVersion { get; set; }
+    public DateTimeOffset? RetrievedAtUtc { get; set; }
     public required string EventsJson { get; set; }
     public required string LineupJson { get; set; }
 }

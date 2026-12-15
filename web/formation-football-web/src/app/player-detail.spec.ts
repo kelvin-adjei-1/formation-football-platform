@@ -19,12 +19,15 @@ describe('player detail page', () => {
       id: 'p1', displayName: 'Alex Example', firstName: 'Alex', lastName: 'Example',
       birthDate: '2000-01-02', nationalityCode: 'GB',
     });
+    http.expectOne('/api/v1/players/p1/highlights').flush({ goals: 2, yellowCards: 1, matchesWithHighlights: 2 });
     harness.detectChanges();
 
     const root = harness.routeNativeElement!;
     expect(root.textContent).toContain('Alex Example');
     expect(root.textContent).toContain('2000-01-02');
     expect(root.textContent).toContain('GB');
+    expect(root.textContent).toContain('not career totals or appearances');
+    expect(root.textContent).toContain('Recorded goal events');
     expect(root.querySelector('.back-link')?.getAttribute('href'))
       .toBe('/?player=alex&competitionId=c1');
     http.verify();

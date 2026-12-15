@@ -25,53 +25,111 @@ public sealed class StatsBombOpenDataImporter(FootballDbContext db, HttpClient h
         Guid.Parse("50000000-0000-0000-0000-000000000003")
     ];
 
-    public async Task<ImportResult> ImportAllAsync(bool refreshEvents, int? maxMatches, CancellationToken cancellationToken)
+    public async Task<ImportResult> ImportAllAsync(bool refreshEvents, int? maxMatches, CancellationToken cancellationToken, bool dryRun = false)
     {
-        using var competitionsDocument = JsonDocument.Parse(await DownloadAsync("data/competitions.json", cancellationToken));
+        if (maxMatches.HasValue && maxMatches.Value < 0)
+            throw new ArgumentOutOfRangeException(nameof(maxMatches), "The match limit cannot be negative.");
+        if (dryRun && !maxMatches.HasValue)
+            throw new ArgumentException("Dry-run requires a maximum match count.", nameof(maxMatches));
+        if (dryRun && refreshEvents)
+            throw new ArgumentException("Refresh-events cannot be combined with dry-run.", nameof(refreshEvents));
+
+        const string competitionsPath = "data/competitions.json";
+        var competitionsJson = await DownloadAsync(competitionsPath, cancellationToken);
+        var seasons = ParseSourceArray(competitionsJson, "competition-catalogue", competitionsPath, null);
         var matchesToImport = new List<MatchSource>();
-        var seasons = competitionsDocument.RootElement.EnumerateArray().Select(x => x.Clone()).ToArray();
         foreach (var competition in seasons)
         {
-            var competitionId = GetInt32(competition, "competition_id");
-            var seasonId = GetInt32(competition, "season_id");
-            using var matchesDocument = JsonDocument.Parse(
-                await DownloadAsync($"data/matches/{competitionId}/{seasonId}.json", cancellationToken));
-            var sourceMatches = matchesDocument.RootElement.EnumerateArray().Select(x => x.Clone()).ToArray();
+            var competitionKey = GetCompetitionRecordId(competition);
+            var (competitionId, seasonId) = ValidateSourceData(
+                "competition-catalogue",
+                [competitionsPath],
+                competitionKey,
+                () => (GetInt32(competition, "competition_id"), GetInt32(competition, "season_id")));
+            var competitionName = ValidateSourceData(
+                "competition-catalogue",
+                [competitionsPath],
+                competitionKey,
+                () =>
+                {
+                    var name = GetRequiredString(competition, "competition_name");
+                    var seasonName = GetRequiredString(competition, "season_name");
+                    _ = GetString(competition, "country_name");
+                    _ = GetString(competition, "competition_gender");
+                    return $"{name} / {seasonName}";
+                });
+            var seasonKey = $"{competitionId}:{seasonId}";
+            var matchesPath = $"data/matches/{competitionId}/{seasonId}.json";
+            var matchesJson = await DownloadAsync(matchesPath, cancellationToken);
+            var sourceMatches = ParseSourceArray(matchesJson, "match-catalogue", matchesPath, seasonKey);
             if (sourceMatches.Length == 0)
-                throw new InvalidDataException($"StatsBomb season {competitionId}/{seasonId} has no matches; its date range is unavailable.");
-            await ImportSeasonAsync(competition, sourceMatches, cancellationToken);
-            matchesToImport.AddRange(sourceMatches.Select(x => new MatchSource(
-                GetInt32(x, "match_id"),
-                GetRequiredString(x, "last_updated"),
-                GetInt32(x.GetProperty("home_team"), "home_team_id"),
-                GetInt32(x.GetProperty("away_team"), "away_team_id"))));
-            Console.WriteLine($"Catalogue: {GetRequiredString(competition, "competition_name")} / {GetRequiredString(competition, "season_name")} ({sourceMatches.Length} matches).");
+                throw new ImportDataRejectedException(
+                    "match-catalogue",
+                    [matchesPath],
+                    seasonKey,
+                    new InvalidDataException($"StatsBomb season {seasonKey} has no matches; its date range is unavailable."));
+
+            foreach (var sourceMatch in sourceMatches)
+            {
+                var matchSource = ValidateSourceData(
+                    "match-catalogue",
+                    [matchesPath],
+                    GetSourceRecordId(sourceMatch, "match_id"),
+                    () => new MatchSource(
+                        GetInt32(sourceMatch, "match_id"),
+                        GetRequiredString(sourceMatch, "last_updated"),
+                        GetInt32(sourceMatch.GetProperty("home_team"), "home_team_id"),
+                        GetInt32(sourceMatch.GetProperty("away_team"), "away_team_id"),
+                        GetString(sourceMatch, "metadata", "data_version")));
+                matchesToImport.Add(matchSource);
+            }
+            await ImportSeasonAsync(competition, sourceMatches, matchesPath, seasonKey, dryRun, cancellationToken);
+            var prefix = dryRun ? "Dry run catalogue" : "Catalogue";
+            var suffix = dryRun ? " (not written)." : ".";
+            Console.WriteLine($"{prefix}: {competitionName} ({sourceMatches.Length} matches){suffix}");
         }
 
         var imported = 0;
+        var validated = 0;
         var skipped = 0;
+        var processed = 0;
         foreach (var source in matchesToImport)
         {
-            if (maxMatches.HasValue && imported >= maxMatches.Value) break;
-            var id = StableId("match", source.Id.ToString(CultureInfo.InvariantCulture));
-            var existingVersion = await db.StatsBombMatchData.AsNoTracking()
-                .Where(x => x.MatchId == id).Select(x => x.SourceVersion).SingleOrDefaultAsync(cancellationToken);
-            if (!refreshEvents && existingVersion == $"{source.Version}|{MappingVersion}")
+            if (maxMatches.HasValue && processed >= maxMatches.Value) break;
+            if (!dryRun)
             {
-                skipped++;
-                continue;
+                var id = StableId("match", source.Id.ToString(CultureInfo.InvariantCulture));
+                var existingVersion = await db.StatsBombMatchData.AsNoTracking()
+                    .Where(x => x.MatchId == id).Select(x => x.SourceVersion).SingleOrDefaultAsync(cancellationToken);
+                if (!refreshEvents && existingVersion == $"{source.Version}|{MappingVersion}")
+                {
+                    skipped++;
+                    continue;
+                }
             }
 
             var lineupJson = await DownloadAsync($"data/lineups/{source.Id}.json", cancellationToken);
             var eventsJson = await DownloadAsync($"data/events/{source.Id}.json", cancellationToken);
-            await ImportMatchDataAsync(source, lineupJson, eventsJson, cancellationToken);
-            imported++;
-            Console.WriteLine($"Match data: {imported + skipped}/{matchesToImport.Count}; imported {imported}, already current {skipped}.");
+            await ImportMatchDataAsync(source, lineupJson, eventsJson, DateTimeOffset.UtcNow, dryRun, cancellationToken);
+            processed++;
+            if (dryRun)
+                validated++;
+            else
+                imported++;
+            Console.WriteLine(dryRun
+                ? $"Dry run match data: validated {validated}/{matchesToImport.Count} event/lineup pairs."
+                : $"Match data: {imported + skipped}/{matchesToImport.Count}; imported {imported}, already current {skipped}.");
         }
-        return new ImportResult(seasons.Length, matchesToImport.Count, imported, skipped);
+        return new ImportResult(seasons.Length, matchesToImport.Count, imported, skipped, validated);
     }
 
-    private async Task ImportSeasonAsync(JsonElement competition, JsonElement[] sourceMatches, CancellationToken ct)
+    private async Task ImportSeasonAsync(
+        JsonElement competition,
+        JsonElement[] sourceMatches,
+        string sourcePath,
+        string seasonKey,
+        bool dryRun,
+        CancellationToken ct)
     {
         var competitionExternalId = GetInt32(competition, "competition_id").ToString(CultureInfo.InvariantCulture);
         var seasonNumber = GetInt32(competition, "season_id").ToString(CultureInfo.InvariantCulture);
@@ -79,38 +137,55 @@ public sealed class StatsBombOpenDataImporter(FootballDbContext db, HttpClient h
         var competitionId = StableId("competition", competitionExternalId);
         // Preserve the original sample's public season ID.
         var seasonId = StableId("season", seasonExternalId == "43:3" ? "3" : seasonExternalId);
-        var dates = sourceMatches.Select(x => DateOnly.Parse(GetRequiredString(x, "match_date"), CultureInfo.InvariantCulture)).ToArray();
+        var dates = new List<DateOnly>(sourceMatches.Length);
         var teams = new Dictionary<int, Team>();
         var matches = new List<Match>(sourceMatches.Length);
         var participationKeys = new HashSet<(Guid TeamId, Guid SeasonId)>();
 
         foreach (var source in sourceMatches)
         {
-            var home = GetTeam(source, "home_team", "home_team_id", "home_team_name", teams);
-            var away = GetTeam(source, "away_team", "away_team_id", "away_team_name", teams);
-            var homeScore = GetNullableInt32(source, "home_score");
-            var awayScore = GetNullableInt32(source, "away_score");
-            if (!homeScore.HasValue || !awayScore.HasValue)
-                throw new InvalidDataException($"Match {GetInt32(source, "match_id")} has no completed score.");
-            participationKeys.Add((home.Id, seasonId));
-            participationKeys.Add((away.Id, seasonId));
-            var time = GetString(source, "kick_off");
-            matches.Add(new Match
-            {
-                Id = StableId("match", GetInt32(source, "match_id").ToString(CultureInfo.InvariantCulture)),
-                SeasonId = seasonId,
-                HomeTeamId = home.Id,
-                AwayTeamId = away.Id,
-                HomeTeam = home,
-                AwayTeam = away,
-                KickoffLocalDate = DateOnly.Parse(GetRequiredString(source, "match_date"), CultureInfo.InvariantCulture),
-                KickoffLocalTime = time is null ? null : TimeOnly.Parse(time, CultureInfo.InvariantCulture),
-                Status = MatchStatus.Finished,
-                Round = GetString(source, "competition_stage", "name"),
-                HomeScore = homeScore,
-                AwayScore = awayScore
-            });
+            var matchId = GetSourceRecordId(source, "match_id");
+            var date = ValidateSourceData(
+                "match-metadata",
+                [sourcePath],
+                matchId,
+                () =>
+                {
+                    var home = GetTeam(source, "home_team", "home_team_id", "home_team_name", teams);
+                    var away = GetTeam(source, "away_team", "away_team_id", "away_team_name", teams);
+                    if (home.Id == away.Id)
+                        throw new InvalidDataException($"Match {GetInt32(source, "match_id")} lists the same team for both sides.");
+                    var homeScore = GetNullableInt32(source, "home_score");
+                    var awayScore = GetNullableInt32(source, "away_score");
+                    if (!homeScore.HasValue || !awayScore.HasValue)
+                        throw new InvalidDataException($"Match {GetInt32(source, "match_id")} has no completed score.");
+                    if (homeScore.Value < 0 || awayScore.Value < 0)
+                        throw new InvalidDataException($"Match {GetInt32(source, "match_id")} has a negative score.");
+                    var matchDate = DateOnly.Parse(GetRequiredString(source, "match_date"), CultureInfo.InvariantCulture);
+                    var time = GetString(source, "kick_off");
+                    participationKeys.Add((home.Id, seasonId));
+                    participationKeys.Add((away.Id, seasonId));
+                    matches.Add(new Match
+                    {
+                        Id = StableId("match", GetInt32(source, "match_id").ToString(CultureInfo.InvariantCulture)),
+                        SeasonId = seasonId,
+                        HomeTeamId = home.Id,
+                        AwayTeamId = away.Id,
+                        HomeTeam = home,
+                        AwayTeam = away,
+                        KickoffLocalDate = matchDate,
+                        KickoffLocalTime = time is null ? null : TimeOnly.Parse(time, CultureInfo.InvariantCulture),
+                        Status = MatchStatus.Finished,
+                        Round = GetString(source, "competition_stage", "name"),
+                        HomeScore = homeScore,
+                        AwayScore = awayScore
+                    });
+                    return matchDate;
+                });
+            dates.Add(date);
         }
+
+        if (dryRun) return;
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await RemoveLegacyDemoDataAsync(ct);
@@ -138,9 +213,43 @@ public sealed class StatsBombOpenDataImporter(FootballDbContext db, HttpClient h
         db.ChangeTracker.Clear();
     }
 
-    private async Task ImportMatchDataAsync(MatchSource source, string lineupJson, string eventsJson, CancellationToken ct)
+    private async Task ImportMatchDataAsync(MatchSource source, string lineupJson, string eventsJson, DateTimeOffset retrievedAtUtc, bool dryRun, CancellationToken ct)
     {
         var matchId = StableId("match", source.Id.ToString(CultureInfo.InvariantCulture));
+        var parsed = ValidateSourceData(
+            "match-data",
+            [$"data/lineups/{source.Id}.json", $"data/events/{source.Id}.json"],
+            source.Id.ToString(CultureInfo.InvariantCulture),
+            () => ParseMatchData(source, lineupJson, eventsJson, matchId));
+        if (dryRun) return;
+
+        var players = parsed.Players;
+        var events = parsed.Events;
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        UpsertPlayers(players);
+        await UpsertPlayerIdentitiesAsync(players, ct);
+        await db.MatchEvents.Where(x => x.MatchId == matchId).ExecuteDeleteAsync(ct);
+        db.MatchEvents.AddRange(events);
+        var raw = await db.StatsBombMatchData.FindAsync([matchId], ct);
+        if (raw is null)
+            db.StatsBombMatchData.Add(new StatsBombMatchData
+                { MatchId = matchId, SourceVersion = $"{source.Version}|{MappingVersion}", DataVersion = source.DataVersion,
+                    RetrievedAtUtc = retrievedAtUtc, EventsJson = eventsJson, LineupJson = lineupJson });
+        else
+        {
+            raw.SourceVersion = $"{source.Version}|{MappingVersion}";
+            raw.DataVersion = source.DataVersion;
+            raw.RetrievedAtUtc = retrievedAtUtc;
+            raw.EventsJson = eventsJson;
+            raw.LineupJson = lineupJson;
+        }
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        db.ChangeTracker.Clear();
+    }
+
+    private static ParsedMatchData ParseMatchData(MatchSource source, string lineupJson, string eventsJson, Guid matchId)
+    {
         var players = new Dictionary<int, Player>();
         var events = new List<MatchEvent>();
         using var lineupDocument = JsonDocument.Parse(lineupJson);
@@ -173,25 +282,7 @@ public sealed class StatsBombOpenDataImporter(FootballDbContext db, HttpClient h
                 PlayerId = playerId, Minute = minute, Type = type, Detail = detail
             });
         }
-
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        UpsertPlayers(players);
-        await UpsertPlayerIdentitiesAsync(players, ct);
-        await db.MatchEvents.Where(x => x.MatchId == matchId).ExecuteDeleteAsync(ct);
-        db.MatchEvents.AddRange(events);
-        var raw = await db.StatsBombMatchData.FindAsync([matchId], ct);
-        if (raw is null)
-            db.StatsBombMatchData.Add(new StatsBombMatchData
-                { MatchId = matchId, SourceVersion = $"{source.Version}|{MappingVersion}", EventsJson = eventsJson, LineupJson = lineupJson });
-        else
-        {
-            raw.SourceVersion = $"{source.Version}|{MappingVersion}";
-            raw.EventsJson = eventsJson;
-            raw.LineupJson = lineupJson;
-        }
-        await db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
-        db.ChangeTracker.Clear();
+        return new ParsedMatchData(players, events);
     }
 
     private async Task RemoveLegacyDemoDataAsync(CancellationToken cancellationToken)
@@ -510,6 +601,50 @@ public sealed class StatsBombOpenDataImporter(FootballDbContext db, HttpClient h
         return codes;
     }
 
+    private static JsonElement[] ParseSourceArray(string json, string stage, string sourcePath, string? recordId) =>
+        ValidateSourceData(stage, [sourcePath], recordId, () =>
+        {
+            using var document = JsonDocument.Parse(json);
+            return document.RootElement.EnumerateArray().Select(x => x.Clone()).ToArray();
+        });
+
+    private static T ValidateSourceData<T>(
+        string stage,
+        IReadOnlyList<string> sourceFiles,
+        string? recordId,
+        Func<T> validate)
+    {
+        try
+        {
+            return validate();
+        }
+        catch (ImportDataRejectedException)
+        {
+            throw;
+        }
+        catch (Exception error) when (error is JsonException or InvalidDataException or FormatException or
+                                      KeyNotFoundException or InvalidOperationException or OverflowException)
+        {
+            throw new ImportDataRejectedException(stage, sourceFiles, recordId, error);
+        }
+    }
+
+    private static string? GetCompetitionRecordId(JsonElement source)
+    {
+        var competitionId = GetSourceRecordId(source, "competition_id");
+        var seasonId = GetSourceRecordId(source, "season_id");
+        return competitionId is not null && seasonId is not null
+            ? $"{competitionId}:{seasonId}"
+            : competitionId ?? seasonId;
+    }
+
+    private static string? GetSourceRecordId(JsonElement source, string property) =>
+        source.ValueKind == JsonValueKind.Object &&
+        source.TryGetProperty(property, out var value) &&
+        value.ValueKind is JsonValueKind.Number or JsonValueKind.String
+            ? value.ToString()
+            : null;
+
     private async Task<string> DownloadAsync(string path, CancellationToken ct)
     {
         for (var attempt = 1; ; attempt++)
@@ -527,7 +662,8 @@ public sealed class StatsBombOpenDataImporter(FootballDbContext db, HttpClient h
         }
     }
 
-    private sealed record MatchSource(int Id, string Version, int HomeTeamId, int AwayTeamId);
+    private sealed record MatchSource(int Id, string Version, int HomeTeamId, int AwayTeamId, string? DataVersion);
+    private sealed record ParsedMatchData(Dictionary<int, Player> Players, List<MatchEvent> Events);
 
     private static Guid StableId(string entityType, string externalId)
     {
@@ -634,4 +770,4 @@ public static class StatsBombEventMapper
             : null;
 }
 
-public sealed record ImportResult(int SeasonCount, int MatchCount, int ImportedMatchData, int SkippedMatchData);
+public sealed record ImportResult(int SeasonCount, int MatchCount, int ImportedMatchData, int SkippedMatchData, int ValidatedMatchData = 0);

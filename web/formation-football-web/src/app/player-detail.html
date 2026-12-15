@@ -1,5 +1,5 @@
 <div class="detail-shell">
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <a appSkipLink class="skip-link" href="#main-content">Skip to main content</a>
   <header class="masthead">
     <a class="brand" routerLink="/" aria-label="Formation Football Platform home">
       <span class="mark">F</span><span>FORMATION <small>FOOTBALL PLATFORM</small></span>
@@ -34,6 +34,21 @@
             <p class="state">No additional profile information is available.</p>
           }
         </article>
+        <h2>Recorded match highlights</h2>
+        <p class="history-note">Only imported goal and yellow-card events are counted; matches without imported events are excluded. These are not career totals or appearances, and StatsBomb coverage may be incomplete.</p>
+        @if (highlightsLoading()) {
+          <p role="status">Loading highlights…</p>
+        } @else if (highlightsError()) {
+          <p class="notice" role="alert">Highlights are unavailable. <button type="button" (click)="loadHighlights()">Try again</button></p>
+        } @else if (highlights(); as highlights) {
+          <article class="profile-card">
+            <dl>
+              <div><dt>Recorded goal events</dt><dd>{{ highlights.goals }}</dd></div>
+              <div><dt>Recorded yellow-card events</dt><dd>{{ highlights.yellowCards }}</dd></div>
+              <div><dt>Matches with highlights</dt><dd>{{ highlights.matchesWithHighlights }}</dd></div>
+            </dl>
+          </article>
+        }
       }
     </section>
   </main>

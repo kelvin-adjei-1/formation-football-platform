@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { TeamImage } from './team-image';
 import { SiteFooter } from './site-footer';
+import { SkipLink } from './skip-link';
 
 interface Competition {
   id: string;
@@ -30,7 +31,7 @@ interface Page<T> {
 
 @Component({
   selector: 'app-team-directory',
-  imports: [RouterLink, TeamImage, SiteFooter],
+  imports: [RouterLink, TeamImage, SiteFooter, SkipLink],
   templateUrl: './team-directory.html',
   styleUrl: './team-directory.css',
 })

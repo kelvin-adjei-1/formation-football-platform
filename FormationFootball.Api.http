@@ -4,6 +4,18 @@
 GET {{baseUrl}}/api/v1/players/50000000-0000-0000-0000-000000000001
 Accept: application/json
 
+### Season overview (replace with an ID from GET /api/v1/seasons)
+GET {{baseUrl}}/api/v1/seasons/ffffffff-ffff-ffff-ffff-ffffffffffff
+Accept: application/json
+
+### Historical team participation (replace with an ID from GET /api/v1/teams)
+GET {{baseUrl}}/api/v1/teams/ffffffff-ffff-ffff-ffff-ffffffffffff/history
+Accept: application/json
+
+### Player highlights (replace with an ID from GET /api/v1/players)
+GET {{baseUrl}}/api/v1/players/ffffffff-ffff-ffff-ffff-ffffffffffff/highlights
+Accept: application/json
+
 ### Player not found
 GET {{baseUrl}}/api/v1/players/ffffffff-ffff-ffff-ffff-ffffffffffff
 Accept: application/json

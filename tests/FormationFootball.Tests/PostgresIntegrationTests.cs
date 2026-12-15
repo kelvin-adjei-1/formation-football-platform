@@ -320,7 +320,7 @@ public sealed class PostgresIntegrationTests
         {
             Id = Guid.NewGuid(), SeasonId = season.Id, HomeTeamId = home.Id, AwayTeamId = away.Id,
             HomeTeam = home, AwayTeam = away, KickoffUtc = kickoff, Status = MatchStatus.Finished,
-            HomeScore = 2, AwayScore = 1
+            HomeScore = 2, AwayScore = 1, Round = "Final"
         };
         var upcomingMatch = new Match
         {
@@ -335,6 +335,17 @@ public sealed class PostgresIntegrationTests
         await db.SaveChangesAsync();
 
         var queries = new FootballQueries(db);
+        var overview = await queries.SeasonOverview(season.Id, CancellationToken.None);
+        Assert.NotNull(overview);
+        Assert.Equal(competition.Id, overview.Competition.Id);
+        Assert.Equal(match.Id, Assert.Single(overview.Stages.Single(x => x.Name == "Final").Matches).Id);
+        Assert.Equal(upcomingMatch.Id, Assert.Single(overview.Stages.Single(x => x.Name == "Stage unavailable").Matches).Id);
+        Assert.Null(await queries.SeasonOverview(Guid.NewGuid(), CancellationToken.None));
+        var history = await queries.TeamHistory(home.Id, CancellationToken.None);
+        Assert.NotNull(history);
+        Assert.Equal(season.Id, Assert.Single(history.Seasons).SeasonId);
+        Assert.Equal(match.Id, Assert.Single(history.RecentMatches).Id);
+        Assert.Null(await queries.TeamHistory(Guid.NewGuid(), CancellationToken.None));
         var result = await queries.Match(match.Id, CancellationToken.None);
         Assert.NotNull(result);
         Assert.Equal(match.Id, result.Id);
@@ -492,6 +503,9 @@ public sealed class PostgresIntegrationTests
         Assert.Equal("ZZ", (await db.Competitions.SingleAsync(x => x.Name == "League")).CountryCode);
         Assert.Equal(1, await db.StatsBombMatchData.CountAsync());
         Assert.Equal(1, await db.MatchEvents.CountAsync());
+        var firstImport = await db.StatsBombMatchData.AsNoTracking().SingleAsync();
+        Assert.Equal("1.1.0", firstImport.DataVersion);
+        Assert.InRange(firstImport.RetrievedAtUtc!.Value, DateTimeOffset.UtcNow.AddMinutes(-5), DateTimeOffset.UtcNow);
 
         handler.FailSecondMatch = false;
         var result = await importer.ImportAllAsync(false, null, CancellationToken.None);
@@ -499,12 +513,20 @@ public sealed class PostgresIntegrationTests
         Assert.Equal(1, result.SkippedMatchData);
         Assert.Equal(1, handler.FirstEventRequests);
         Assert.Equal(2, await db.StatsBombMatchData.CountAsync());
+        Assert.Contains(await db.StatsBombMatchData.AsNoTracking().ToListAsync(), x => x.DataVersion is null && x.RetrievedAtUtc != null);
         Assert.Equal(2, await db.MatchEvents.CountAsync());
         Assert.Equal(2, await db.Seasons.Select(x => x.Id).Distinct().CountAsync());
         Assert.Contains(await db.Matches.ToListAsync(), x => x.KickoffUtc == null && x.KickoffLocalTime == null);
         Assert.Equal("FR", (await db.Players.SingleAsync(x => x.DisplayName == "Player One")).NationalityCode);
         Assert.Contains("\"Pass\"", (await db.StatsBombMatchData.FirstAsync()).EventsJson);
         var queries = new FootballQueries(db);
+        var importedPlayer = await db.Players.SingleAsync(x => x.DisplayName == "Player One");
+        var highlights = await queries.PlayerHighlights(importedPlayer.Id, CancellationToken.None);
+        Assert.NotNull(highlights);
+        Assert.Equal(1, highlights.Goals);
+        Assert.Equal(0, highlights.YellowCards);
+        Assert.Equal(1, highlights.MatchesWithHighlights);
+        Assert.Null(await queries.PlayerHighlights(Guid.NewGuid(), CancellationToken.None));
         var page = await queries.Matches(null, null, null, null, null, null, 1, CancellationToken.None);
         Assert.NotNull(page.NextCursor);
         var nextPage = await queries.Matches(null, null, null, null, null, page.NextCursor, 1, CancellationToken.None);
@@ -519,9 +541,53 @@ public sealed class PostgresIntegrationTests
         Assert.Equal(2, await db.MatchEvents.CountAsync());
     }
 
+    [Fact]
+    [Trait("Category", "Integration")]
+    public async Task RejectedMatchDataPreservesCommittedImportsAndCanResume()
+    {
+        await using var database = await TestSchema.CreateAsync();
+        await using var db = database.CreateContext();
+        await db.Database.MigrateAsync();
+        var handler = new StatsBombTestHandler { RejectSecondMatch = true };
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://example.test/") };
+        var importer = new StatsBombOpenDataImporter(db, http);
+
+        var rejection = await Assert.ThrowsAsync<ImportDataRejectedException>(() =>
+            importer.ImportAllAsync(false, null, CancellationToken.None));
+
+        Assert.Equal("match-data", rejection.Stage);
+        Assert.Equal("102", rejection.RecordId);
+        Assert.Contains("data/events/102.json", rejection.SourceFiles);
+        Assert.Equal(2, await db.Matches.CountAsync());
+        Assert.Equal(1, await db.StatsBombMatchData.CountAsync());
+        Assert.Equal(1, await db.MatchEvents.CountAsync());
+        Assert.False(await db.Players.AnyAsync(x => x.DisplayName == "Player Two"));
+
+        handler.RejectSecondMatch = false;
+        var resumed = await importer.ImportAllAsync(false, null, CancellationToken.None);
+        Assert.Equal(1, resumed.ImportedMatchData);
+        Assert.Equal(1, resumed.SkippedMatchData);
+        Assert.Equal(1, handler.FirstEventRequests);
+        Assert.Equal(2, await db.StatsBombMatchData.CountAsync());
+        Assert.Equal(2, await db.MatchEvents.CountAsync());
+        Assert.Equal(2, await db.Players.CountAsync());
+
+        var storedData = await db.StatsBombMatchData.AsNoTracking()
+            .OrderBy(x => x.MatchId).Select(x => new { x.MatchId, x.SourceVersion, x.EventsJson }).ToListAsync();
+        handler.RejectSecondMatch = true;
+        await Assert.ThrowsAsync<ImportDataRejectedException>(() =>
+            importer.ImportAllAsync(true, null, CancellationToken.None));
+
+        var afterRejectedRefresh = await db.StatsBombMatchData.AsNoTracking()
+            .OrderBy(x => x.MatchId).Select(x => new { x.MatchId, x.SourceVersion, x.EventsJson }).ToListAsync();
+        Assert.Equal(storedData, afterRejectedRefresh);
+        Assert.Equal(2, await db.MatchEvents.CountAsync());
+    }
+
     private sealed class StatsBombTestHandler : HttpMessageHandler
     {
         public bool FailSecondMatch { get; set; }
+        public bool RejectSecondMatch { get; set; }
         public int FirstEventRequests { get; private set; }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -541,7 +607,9 @@ public sealed class PostgresIntegrationTests
                 "/data/lineups/101.json" => """[{"lineup":[{"player_id":10,"player_name":"Player One","country":{"name":"France"}}]}]""",
                 "/data/lineups/102.json" => """[{"lineup":[{"player_id":11,"player_name":"Player Two","country":{"name":"France"}}]}]""",
                 "/data/events/101.json" => EventsJson(1, 10, "Player One", "00000000-0000-0000-0000-000000000101"),
-                "/data/events/102.json" => EventsJson(3, 11, "Player Two", "00000000-0000-0000-0000-000000000102"),
+                "/data/events/102.json" => RejectSecondMatch
+                    ? "{ invalid json"
+                    : EventsJson(3, 11, "Player Two", "00000000-0000-0000-0000-000000000102"),
                 _ => throw new InvalidOperationException($"Unexpected request: {path}")
             };
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) });
@@ -552,6 +620,7 @@ public sealed class PostgresIntegrationTests
             new
             {
                 match_id = id, match_date = "2018-06-14", kick_off = time, last_updated = "v1",
+                metadata = id == 101 ? new { data_version = "1.1.0" } : null,
                 home_score = 1, away_score = 0,
                 home_team = new { home_team_id = home, home_team_name = $"Home {home}" },
                 away_team = new { away_team_id = away, away_team_name = $"Away {away}" }

@@ -3,6 +3,8 @@ import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { SiteFooter } from './site-footer';
+import { TeamImage } from './team-image';
+import { SkipLink } from './skip-link';
 
 interface Competition {
   id: string;
@@ -30,9 +32,25 @@ interface CompetitionDetail extends Competition {
   seasonsUrl: string;
 }
 
+interface SeasonMatch {
+  id: string;
+  kickoffUtc: string | null;
+  kickoffLocalDate: string | null;
+  kickoffLocalTime: string | null;
+  home: { id: string; name: string; countryCode: string | null };
+  away: { id: string; name: string; countryCode: string | null };
+  score: { home: number; away: number } | null;
+}
+
+interface SeasonOverview {
+  season: Season;
+  competition: Competition;
+  stages: { name: string; matches: SeasonMatch[] }[];
+}
+
 @Component({
   selector: 'app-competition-catalog',
-  imports: [RouterLink, SiteFooter],
+  imports: [RouterLink, SiteFooter, SkipLink],
   templateUrl: './competition-catalog.html',
   styleUrl: './competition-pages.css',
 })
@@ -93,7 +111,7 @@ export class CompetitionCatalogPage implements OnInit, OnDestroy {
 
 @Component({
   selector: 'app-competition-detail',
-  imports: [RouterLink, SiteFooter],
+  imports: [RouterLink, SiteFooter, SkipLink],
   templateUrl: './competition-detail.html',
   styleUrl: './competition-pages.css',
 })
@@ -205,6 +223,54 @@ export class CompetitionDetailPage implements OnInit, OnDestroy {
         else this.seasonsError.set(true);
         this.seasonsLoading.set(false);
         this.moreLoading.set(false);
+      },
+    });
+  }
+}
+
+@Component({
+  selector: 'app-season-detail',
+  imports: [RouterLink, TeamImage, SiteFooter, SkipLink],
+  templateUrl: './season-detail.html',
+  styleUrl: './competition-pages.css',
+})
+export class SeasonDetailPage implements OnInit, OnDestroy {
+  private readonly http = inject(HttpClient);
+  private readonly route = inject(ActivatedRoute);
+  private routeRequest?: Subscription;
+  private request?: Subscription;
+  private id = '';
+  protected readonly season = signal<SeasonOverview | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly error = signal<'not-found' | 'unavailable' | null>(null);
+
+  ngOnInit(): void {
+    this.routeRequest = this.route.paramMap.subscribe(params => {
+      this.id = params.get('id') ?? '';
+      this.retry();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.routeRequest?.unsubscribe();
+    this.request?.unsubscribe();
+  }
+
+  protected retry(): void {
+    this.request?.unsubscribe();
+    this.season.set(null);
+    this.error.set(null);
+    if (!this.id) {
+      this.loading.set(false);
+      this.error.set('not-found');
+      return;
+    }
+    this.loading.set(true);
+    this.request = this.http.get<SeasonOverview>(`/api/v1/seasons/${this.id}`).subscribe({
+      next: season => { this.season.set(season); this.loading.set(false); },
+      error: response => {
+        this.error.set(response.status === 404 ? 'not-found' : 'unavailable');
+        this.loading.set(false);
       },
     });
   }

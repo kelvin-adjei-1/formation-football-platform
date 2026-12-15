@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { TeamImage } from './team-image';
 import { SiteFooter } from './site-footer';
+import { SkipLink } from './skip-link';
 
 interface MatchDetail {
   id: string;
@@ -37,7 +38,7 @@ interface MatchDetail {
 
 @Component({
   selector: 'app-match-detail',
-  imports: [DatePipe, RouterLink, TeamImage, SiteFooter],
+  imports: [DatePipe, RouterLink, TeamImage, SiteFooter, SkipLink],
   templateUrl: './match-detail.html',
   styleUrl: './match-detail.css',
 })
