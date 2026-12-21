@@ -10,6 +10,8 @@ This is the first **vertical-slice MVP**, not all of Volume 1: StatsBomb Open Da
 
 On the match centre, clear fixture filters or a player search with the respective clear controls. Match details link to team and player profiles, and the timeline can be filtered to goals or cards.
 
+When the complete event file is available, match details also show a filterable shot map and team comparisons for shots, shots on target, expected goals and completed passes. The map uses StatsBomb's attacking-direction coordinates; shot details remain available as text, and shots without valid locations are counted but not plotted. Shootouts are excluded. Expected goals are shown only when every shot for a team has an xG value. These views use source team names and the imported event data, which may have incomplete coverage.
+
 Browse **Competitions** to open a season overview with available matches grouped by their source stage. Team profiles show historical participation and up to ten recent available matches. Player profiles show counts of imported goal and yellow-card highlights and matches containing those highlights; matches whose events have not been imported do not contribute, and these counts are not career totals or appearances. Coverage may be incomplete. Source match dates bound the available data, not necessarily the actual season.
 
 The source does not establish a complete competition format, groups, bracket order, tie legs, shootout outcomes, official standings, or promotion/relegation rules. Consequently the season view does not infer a table, bracket, or promotion/relegation. Player squad membership, shirt number, minutes and current-team information are not provided by these projections. Existing Twemoji flags and neutral placeholders are reused; no new assets are included.
@@ -95,6 +97,8 @@ Match list and detail responses include each team's name and nullable `countryCo
 All list endpoints return `{ "items": [...], "nextCursor": "..." }`; `pageSize` defaults to 20 and must be 1–100. Pass `nextCursor` to retrieve the following page; a null cursor means the last page. Invalid season or match statuses, team IDs, date ranges, active values, page sizes, and malformed or wrong-endpoint cursors return HTTP 400 problem details. Competition country and type filters and team country filters use exact matches. Team and player search filters use trimmed, case-insensitive name substrings. Data is read-only; there are no admin endpoints. These preliminary contracts are not yet the full design-plan API.
 
 Every API response includes `X-Correlation-ID`. Clients may provide a non-empty, control-character-free ID up to 64 characters; otherwise the API generates a UUID. Use the response header to correlate logs and support requests.
+
+Malformed UUID and numeric query parameters return HTTP 400 problem details in both development and production. Match range timestamps require `YYYY-MM-DDTHH:mm`, optional `:ss` and fractional seconds (up to seven digits), followed by `Z` or an explicit `±HH:mm` offset.
 
 The current match statuses are `scheduled`, `postponed`, `cancelled`, and `finished`; only finished matches carry nonnegative scores. Season statuses are `upcoming`, `active`, `completed`, and `unknown`. Imported data is attributed in the UI to [StatsBomb Open Data](https://github.com/statsbomb/open-data).
 
