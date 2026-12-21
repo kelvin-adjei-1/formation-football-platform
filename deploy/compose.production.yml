@@ -1,0 +1,22 @@
+services:
+  api:
+    image: formation-football-api:${RELEASE_SHA:?Set RELEASE_SHA}
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+    env_file:
+      - path: /opt/formation-football/shared/api.env
+        format: raw
+  web:
+    image: formation-football-web:${RELEASE_SHA:?Set RELEASE_SHA}
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8080:80"
+  migrate:
+    image: formation-football-migrate:${RELEASE_SHA:?Set RELEASE_SHA}
+    profiles: ["tools"]
+    env_file:
+      - path: /opt/formation-football/shared/migrate.env
+        format: raw

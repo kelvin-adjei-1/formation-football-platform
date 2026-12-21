@@ -54,6 +54,8 @@ h1 { margin: 8px 0 24px; font-size: clamp(36px, 5vw, 50px); letter-spacing: -.05
 .state { padding: 40px 20px; text-align: center; border: 1px solid #dce2e9; border-radius: 10px; background: #fff; color: #52637a; }
 .notice { background: #fff3e4; color: #693e10; padding: 16px; border-radius: 8px; line-height: 1.5; }
 .notice button { border: 0; background: transparent; color: #583300; cursor: pointer; font: inherit; font-weight: 700; text-decoration: underline; }
+.insights-unavailable { padding: clamp(24px, 5vw, 48px); border-top: 1px solid #e6ebf0; background: #f5f7f9; }
+.insights-unavailable h2 { margin: 0; font-size: 26px; letter-spacing: -.04em; }
 @media (max-width: 650px) {
   .tag { display: none; }
   .masthead { padding-inline: 20px; }

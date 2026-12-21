@@ -252,6 +252,72 @@ public sealed class PostgresIntegrationTests
 
     [Fact]
     [Trait("Category", "Integration")]
+    public async Task CatalogCursorQueryPlansUseCompositeIndexes()
+    {
+        await using var database = await TestSchema.CreateAsync();
+        await using var db = database.CreateContext();
+        await db.Database.MigrateAsync();
+
+        var plans = new Dictionary<string, string[]>
+        {
+            ["competitions"] = await ExplainAsync(
+                db,
+                """
+                SELECT "Id", "Name"
+                FROM "Competitions"
+                WHERE "CountryCode" = 'GB' AND "Type" = 'league' AND "IsActive" = true
+                ORDER BY "Name", "Id"
+                LIMIT 21
+                """,
+                "IX_Competitions_CountryCode_Type_IsActive"),
+            ["seasons"] = await ExplainAsync(
+                db,
+                """
+                SELECT "Id", "StartDate"
+                FROM "Seasons"
+                WHERE "CompetitionId" = '00000000-0000-0000-0000-000000000001'
+                  AND "Status" = 'active'
+                ORDER BY "StartDate" DESC, "Id"
+                LIMIT 21
+                """,
+                "IX_Seasons_CompetitionId_Status_StartDate_Id"),
+            ["teams"] = await ExplainAsync(
+                db,
+                """
+                SELECT "Id", "Name"
+                FROM "Teams"
+                WHERE "CountryCode" = 'GB'
+                ORDER BY "Name", "Id"
+                LIMIT 21
+                """,
+                "IX_Teams_CountryCode_Name_Id"),
+            ["players"] = await ExplainAsync(
+                db,
+                """
+                SELECT "Id", "DisplayName"
+                FROM "Players"
+                WHERE "NormalizedDisplayName" LIKE '%example%'
+                ORDER BY "DisplayName", "Id"
+                LIMIT 21
+                """,
+                "IX_Players_DisplayName_Id"),
+            ["matches"] = await ExplainAsync(
+                db,
+                """
+                SELECT "Id", "KickoffSortUtc"
+                FROM "Matches"
+                WHERE "SeasonId" = '00000000-0000-0000-0000-000000000001'
+                ORDER BY "KickoffSortUtc", "Id"
+                LIMIT 21
+                """,
+                "IX_Matches_SeasonId_KickoffSortUtc_Id")
+        };
+
+        Assert.Equal(5, plans.Count);
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
     public async Task PlayerQueriesSearchCaseInsensitivelyAndPageAcrossTiedNames()
     {
         await using var database = await TestSchema.CreateAsync();
@@ -584,10 +650,45 @@ public sealed class PostgresIntegrationTests
         Assert.Equal(2, await db.MatchEvents.CountAsync());
     }
 
+    [Theory]
+    [Trait("Category", "Integration")]
+    [InlineData("""[{"id":"00000000-0000-0000-0000-000000000101","period":1,"minute":15,"type":{"name":"Shot"},"shot":{"outcome":{"name":"Goal"}}}]""")]
+    [InlineData("""[{"id":"00000000-0000-0000-0000-000000000101","period":1,"minute":15,"type":{"name":"Shot"},"shot":{"outcome":{"name":"Goal"}},"team":{"id":1}},{"id":"00000000-0000-0000-0000-000000000101","period":1,"minute":20,"type":{"name":"Own Goal For"},"team":{"id":2}}]""")]
+    public async Task InvalidHighlightsCannotReplacePreviouslyImportedMatchData(string invalidEvents)
+    {
+        await using var database = await TestSchema.CreateAsync();
+        await using var db = database.CreateContext();
+        await db.Database.MigrateAsync();
+        var handler = new StatsBombTestHandler();
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://example.test/") };
+        var importer = new StatsBombOpenDataImporter(db, http);
+        await importer.ImportAllAsync(false, null, CancellationToken.None);
+        var before = await db.StatsBombMatchData.AsNoTracking().OrderBy(x => x.MatchId)
+            .Select(x => new { x.MatchId, x.SourceVersion, x.EventsJson, x.LineupJson, x.RetrievedAtUtc }).ToListAsync();
+        var eventsBefore = await db.MatchEvents.AsNoTracking().OrderBy(x => x.Id)
+            .Select(x => new { x.Id, x.MatchId, x.TeamId, x.Type, x.Minute }).ToListAsync();
+
+        handler.FirstEventsOverride = invalidEvents;
+        var rejection = await Assert.ThrowsAsync<ImportDataRejectedException>(() =>
+            importer.ImportAllAsync(true, null, CancellationToken.None));
+
+        Assert.Equal("match-data", rejection.Stage);
+        Assert.Equal("101", rejection.RecordId);
+        Assert.Equal(before, await db.StatsBombMatchData.AsNoTracking().OrderBy(x => x.MatchId)
+            .Select(x => new { x.MatchId, x.SourceVersion, x.EventsJson, x.LineupJson, x.RetrievedAtUtc }).ToListAsync());
+        Assert.Equal(eventsBefore, await db.MatchEvents.AsNoTracking().OrderBy(x => x.Id)
+            .Select(x => new { x.Id, x.MatchId, x.TeamId, x.Type, x.Minute }).ToListAsync());
+
+        handler.FirstEventsOverride = null;
+        var resumed = await importer.ImportAllAsync(true, 1, CancellationToken.None);
+        Assert.Equal(1, resumed.ImportedMatchData);
+    }
+
     private sealed class StatsBombTestHandler : HttpMessageHandler
     {
         public bool FailSecondMatch { get; set; }
         public bool RejectSecondMatch { get; set; }
+        public string? FirstEventsOverride { get; set; }
         public int FirstEventRequests { get; private set; }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -606,7 +707,7 @@ public sealed class PostgresIntegrationTests
                 "/data/matches/55/3.json" => MatchJson(102, null, 3, 4),
                 "/data/lineups/101.json" => """[{"lineup":[{"player_id":10,"player_name":"Player One","country":{"name":"France"}}]}]""",
                 "/data/lineups/102.json" => """[{"lineup":[{"player_id":11,"player_name":"Player Two","country":{"name":"France"}}]}]""",
-                "/data/events/101.json" => EventsJson(1, 10, "Player One", "00000000-0000-0000-0000-000000000101"),
+                "/data/events/101.json" => FirstEventsOverride ?? EventsJson(1, 10, "Player One", "00000000-0000-0000-0000-000000000101"),
                 "/data/events/102.json" => RejectSecondMatch
                     ? "{ invalid json"
                     : EventsJson(3, 11, "Player Two", "00000000-0000-0000-0000-000000000102"),
@@ -639,6 +740,28 @@ public sealed class PostgresIntegrationTests
     {
         var exception = await Assert.ThrowsAsync<PostgresException>(operation);
         Assert.Equal(sqlState, exception.SqlState);
+    }
+
+    private static async Task<string[]> ExplainAsync(FootballDbContext db, string sql, string expectedIndex)
+    {
+        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
+        await connection.OpenAsync();
+        try
+        {
+            await using (var setting = new NpgsqlCommand("SET enable_seqscan = off", connection))
+                await setting.ExecuteNonQueryAsync();
+            await using var command = new NpgsqlCommand($"EXPLAIN {sql}", connection);
+            await using var reader = await command.ExecuteReaderAsync();
+            var lines = new List<string>();
+            while (await reader.ReadAsync())
+                lines.Add(reader.GetString(0));
+            Assert.Contains(lines, line => line.Contains(expectedIndex, StringComparison.Ordinal));
+            return lines.ToArray();
+        }
+        finally
+        {
+            await connection.CloseAsync();
+        }
     }
 
     private sealed class TestSchema : IAsyncDisposable

@@ -66,6 +66,26 @@ public sealed class ImporterDryRunTests
         Assert.Contains("data/events/101.json", rejection.SourceFiles);
     }
 
+    [Theory]
+    [InlineData("""[{"id":"00000000-0000-0000-0000-000000000101","period":1,"minute":15,"type":{"name":"Shot"},"shot":{"outcome":{"name":"Goal"}}}]""", "without a team")]
+    [InlineData("""[{"id":"00000000-0000-0000-0000-000000000101","period":1,"minute":15,"type":{"name":"Shot"},"shot":{"outcome":{"name":"Goal"}},"team":{"id":1010}},{"id":"00000000-0000-0000-0000-000000000101","period":1,"minute":20,"type":{"name":"Bad Behaviour"},"bad_behaviour":{"card":{"name":"Yellow Card"}},"team":{"id":1011}}]""", "duplicate mapped event ID")]
+    public async Task InvalidMappedHighlightsAreRejectedBeforeDatabaseAccess(string eventsJson, string message)
+    {
+        var handler = new DryRunHandler(eventsJson);
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://example.test/") };
+        await using var db = new FootballDbContext(new DbContextOptionsBuilder<FootballDbContext>().Options);
+        var importer = new StatsBombOpenDataImporter(db, http);
+
+        var rejection = await Assert.ThrowsAsync<ImportDataRejectedException>(() =>
+            importer.ImportAllAsync(false, 1, CancellationToken.None, dryRun: true));
+
+        Assert.Equal("match-data", rejection.Stage);
+        Assert.Equal("101", rejection.RecordId);
+        Assert.Contains("data/events/101.json", rejection.SourceFiles);
+        Assert.Contains(message, rejection.Message);
+        Assert.DoesNotContain("/data/events/102.json", handler.RequestedPaths);
+    }
+
     [Fact]
     public async Task MatchWithSameTeamOnBothSidesIsReportedAsRejectedMetadata()
     {

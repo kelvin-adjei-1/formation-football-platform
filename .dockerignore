@@ -1,0 +1,13 @@
+.git
+**/.git
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.angular
+**/.env*
+**/*.env
+**/*.dump
+**/*.bak
+**/import-rejects*.json
+**/dry-run-rejects*.json

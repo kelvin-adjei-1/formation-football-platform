@@ -1,0 +1,87 @@
+<section class="insights" aria-labelledby="insights-heading">
+  <div class="heading">
+    <div><p class="kicker">GO BEYOND THE SCORE</p><h2 id="insights-heading">Match insights</h2></div>
+    <span class="source">STATSBOMB OPEN DATA</span>
+  </div>
+  @if (state() === 'loading') {
+    <p class="message" role="status">Loading match insights…</p>
+  } @else if (state() === 'error') {
+    <p class="message" role="alert">Match insights could not be loaded. <button class="retry" type="button" (click)="load()">Try again</button></p>
+  } @else {
+    <p class="intro">Explore shots and passing from the full event data. Shootouts are excluded.</p>
+    @if (omittedEvents() > 0) {
+      <p class="message">{{ omittedEvents() }} shot or pass events were excluded because their team is unavailable.</p>
+    }
+    <div class="insights-grid">
+      <div class="map-card">
+        <div class="card-heading"><div><p class="kicker">ATTACKING THREAT</p><h3>Shot map</h3></div><span class="pill">{{ shots().length }} shot{{ shots().length === 1 ? '' : 's' }}</span></div>
+        <p class="description">Shot locations, with each team attacking to the right. Goals are outlined in gold.</p>
+        <div class="filters" role="group" aria-label="Filter shot map by team">
+          <button type="button" [attr.aria-pressed]="selectedTeam() === null" (click)="selectedTeam.set(null)">All teams</button>
+          @for (team of teams(); track team.id) {
+            <button type="button" [attr.aria-pressed]="selectedTeam() === team.id" (click)="selectedTeam.set(team.id)">{{ team.name }}</button>
+          }
+        </div>
+        <div class="pitch">
+          <svg viewBox="-2 -2 124 84" role="img" aria-label="Shot locations on a football pitch. Both teams attack towards the right. Full shot details follow the map.">
+            <rect x="0" y="0" width="120" height="80" />
+            <path d="M60 0v80 M0 18h18v44H0 M120 18h-18v44h18 M0 30h6v20H0 M120 30h-6v20h6" />
+            <circle cx="60" cy="40" r="10" />
+            <circle class="pitch-spot" cx="60" cy="40" r=".7" />
+            <circle class="pitch-spot" cx="12" cy="40" r=".7" />
+            <circle class="pitch-spot" cx="108" cy="40" r=".7" />
+            @for (shot of mappedShots(); track $index) {
+              <circle class="shot" [class.alternate]="shot.team?.id !== teams()[0]?.id" [class.goal]="shot.shot?.outcome?.name === 'Goal'"
+                [attr.cx]="shot.location![0]" [attr.cy]="shot.location![1]" r="1.8">
+                <title>{{ shotLabel(shot) }}</title>
+              </circle>
+            }
+          </svg>
+        </div>
+        <div class="map-footer"><span>
+          @for (team of teams(); track team.id; let first = $first) {
+            <span class="legend-item"><i class="legend-shot" [class.alternate]="!first"></i>{{ team.name }}</span>
+          }
+          <span class="legend-item"><i class="legend-goal"></i>Goal</span>
+        </span><span>ATTACK →</span></div>
+        @if (shots().length === 0) {
+          <p class="message">No shots are recorded for this selection.</p>
+        } @else {
+          @if (mappedShots().length < shots().length) {
+            <p class="message">{{ shots().length - mappedShots().length }} shot{{ shots().length - mappedShots().length === 1 ? '' : 's' }} without a valid location {{ shots().length - mappedShots().length === 1 ? 'is' : 'are' }} not shown on the map.</p>
+          }
+          <details class="shot-details">
+            <summary>View shot details ({{ shots().length }})</summary>
+            <ol>
+              @for (shot of shots(); track $index) {
+                <li>{{ shotLabel(shot) }}@if (!hasLocation(shot)) { <span> · Location unavailable</span> }</li>
+              }
+            </ol>
+          </details>
+        }
+      </div>
+      <div class="comparison-card">
+        <div class="card-heading"><div><p class="kicker">THE MATCHUP</p><h3>Team comparison</h3></div></div>
+        <p class="description">A closer look at each side's attacking output and passing.</p>
+        @if (teams().length === 0) {
+          <p class="message">No team event data is available for this match.</p>
+        } @else {
+          <div class="team-stats">
+            @for (team of teams(); track team.id) {
+              <div class="team-stat">
+                <div class="team-title"><strong>{{ team.name }}</strong><span>{{ team.shots.length }} shots</span></div>
+                <div class="bar" aria-hidden="true"><span [style.width.%]="team.shots.length / maxShots() * 100"></span></div>
+                <dl>
+                  <div><dt>On target</dt><dd>{{ team.onTarget === null ? 'Unavailable' : team.onTarget }}</dd></div>
+                  <div><dt>Expected goals</dt><dd>{{ team.xg === null ? 'Unavailable' : (team.xg | number:'1.2-2') }}</dd></div>
+                  <div><dt>Completed passes</dt><dd>{{ team.completedPasses === null ? 'Unavailable' : team.completedPasses + ' / ' + team.passes }}</dd></div>
+                </dl>
+              </div>
+            }
+          </div>
+          <p class="footnote">On target includes goals and saved shots; it is unavailable if an outcome is missing. xG is the sum of StatsBomb shot probabilities; unavailable if any shot is missing xG. Passes without an outcome are counted as completed; the total is unavailable if pass details are missing.</p>
+        }
+      </div>
+    </div>
+  }
+</section>
