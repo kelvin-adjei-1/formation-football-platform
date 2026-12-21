@@ -79,6 +79,8 @@ describe('match detail page', () => {
       score: { home: 1, away: 0 }, events: [], playerSummaries: [],
     });
     harness.detectChanges();
+    http.expectOne('/api/v1/matches/m2/events').flush([]);
+    harness.detectChanges();
 
     expect(harness.routeNativeElement?.textContent).toContain('21:00 (source time; time zone unavailable)');
     expect(harness.routeNativeElement?.querySelector('a[href="/api/v1/matches/m2/events"]')).not.toBeNull();

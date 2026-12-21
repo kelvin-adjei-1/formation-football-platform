@@ -252,6 +252,7 @@ public sealed class StatsBombOpenDataImporter(FootballDbContext db, HttpClient h
     {
         var players = new Dictionary<int, Player>();
         var events = new List<MatchEvent>();
+        var eventIds = new HashSet<Guid>();
         using var lineupDocument = JsonDocument.Parse(lineupJson);
         foreach (var team in lineupDocument.RootElement.EnumerateArray())
         {
@@ -265,9 +266,10 @@ public sealed class StatsBombOpenDataImporter(FootballDbContext db, HttpClient h
             AddEventPlayer(sourceEvent, "player", players);
             AddStartingPlayers(sourceEvent, players);
             AddSubstitutePlayer(sourceEvent, players);
-            if (!StatsBombEventMapper.TryMap(sourceEvent, out var type, out var detail) ||
-                !TryGetObject(sourceEvent, "team", out var eventTeam))
+            if (!StatsBombEventMapper.TryMap(sourceEvent, out var type, out var detail))
                 continue;
+            if (!TryGetObject(sourceEvent, "team", out var eventTeam))
+                throw new InvalidDataException($"Match {source.Id} contains a mapped event without a team.");
             var teamId = GetInt32(eventTeam, "id");
             if (teamId != source.HomeTeamId && teamId != source.AwayTeamId)
                 throw new InvalidDataException($"Match {source.Id} contains a mapped event for a non-participant team.");
@@ -275,9 +277,12 @@ public sealed class StatsBombOpenDataImporter(FootballDbContext db, HttpClient h
             if (minute < 0) throw new InvalidDataException($"Match {source.Id} contains a negative event minute.");
             Guid? playerId = TryGetObject(sourceEvent, "player", out var eventPlayer)
                 ? StableId("player", GetInt32(eventPlayer, "id").ToString(CultureInfo.InvariantCulture)) : null;
+            var eventId = Guid.Parse(GetRequiredString(sourceEvent, "id"));
+            if (!eventIds.Add(eventId))
+                throw new InvalidDataException($"Match {source.Id} contains duplicate mapped event ID '{eventId}'.");
             events.Add(new MatchEvent
             {
-                Id = Guid.Parse(GetRequiredString(sourceEvent, "id")), MatchId = matchId,
+                Id = eventId, MatchId = matchId,
                 TeamId = StableId("team", teamId.ToString(CultureInfo.InvariantCulture)),
                 PlayerId = playerId, Minute = minute, Type = type, Detail = detail
             });

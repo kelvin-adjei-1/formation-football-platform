@@ -94,6 +94,15 @@
               }
             </section>
           </div>
+          @if (match.eventsAvailable) {
+            <app-match-insights [matchId]="match.id" />
+          } @else {
+            <section class="insights-unavailable" aria-labelledby="insights-unavailable-heading">
+              <p class="section-kicker">GO BEYOND THE SCORE</p>
+              <h2 id="insights-unavailable-heading">Match insights</h2>
+              <p class="summary-note">Shot maps and team comparisons are unavailable until the complete event file is imported.</p>
+            </section>
+          }
         </article>
       }
     </section>

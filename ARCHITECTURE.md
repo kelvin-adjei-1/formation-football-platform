@@ -105,4 +105,5 @@ Foreign-key deletes from seasons, team-season participation, and matches are res
 - StatsBomb Open Data is the only supported loader input. The worker requires an explicit `--reject-report` path, stops at the first malformed or inconsistent source record, and writes a versioned JSON report without overwriting an existing file. Previously committed season/match transactions remain; a rerun resumes through source-version checks. Report retention is operator-managed until a retention policy is selected.
 - Identity resolution across providers and production ingestion operations remain future work.
 - Authentication, production CORS policy, deployment, observability, backup/restore, and release automation are not implemented.
+- Representative catalog cursor/filter query plans have been verified against PostgreSQL 17.6 using the migrated composite indexes; the test disables sequential scans to verify index availability and is not a production performance benchmark.
 - This document records current behavior; the [phase roadmap](./PHASES.md) tracks the work required to extend and harden it.

@@ -6,6 +6,7 @@ import { Subscription } from 'rxjs';
 import { TeamImage } from './team-image';
 import { SiteFooter } from './site-footer';
 import { SkipLink } from './skip-link';
+import { MatchInsights } from './match-insights';
 
 interface MatchDetail {
   id: string;
@@ -38,7 +39,7 @@ interface MatchDetail {
 
 @Component({
   selector: 'app-match-detail',
-  imports: [DatePipe, RouterLink, TeamImage, SiteFooter, SkipLink],
+  imports: [DatePipe, RouterLink, TeamImage, SiteFooter, SkipLink, MatchInsights],
   templateUrl: './match-detail.html',
   styleUrl: './match-detail.css',
 })
