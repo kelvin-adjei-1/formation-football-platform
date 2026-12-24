@@ -4,9 +4,16 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: Check IAP, server configuration and backup database access without deploying
+        type: boolean
+        default: true
+        required: true
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: formation-football-production
@@ -21,75 +28,68 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Build release images
+      - name: Deployment gate
+        id: gate
+        shell: bash
+        env:
+          ENABLED: ${{ vars.GCP_DEPLOY_ENABLED }}
+          CHECK_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.check_only && 'true' || 'false' }}
         run: |
+          if [[ "$GITHUB_EVENT_NAME" == push && "$ENABLED" != true ]]; then
+            echo 'Automatic deployment is disabled.'
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          elif [[ "$CHECK_ONLY" != true && "$ENABLED" != true ]]; then
+            echo 'Enable GCP_DEPLOY_ENABLED before requesting a deployment.' >&2
+            exit 1
+          else
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build release images
+        if: steps.gate.outputs.run == 'true' && (github.event_name == 'push' || !inputs.check_only)
+        shell: bash
+        run: |
+          set -euo pipefail
           docker build -f deploy/Dockerfile.api --target api -t "formation-football-api:$GITHUB_SHA" .
           docker build -f deploy/Dockerfile.api --target migrate -t "formation-football-migrate:$GITHUB_SHA" .
           docker build -f deploy/Dockerfile.web -t "formation-football-web:$GITHUB_SHA" .
 
-      - name: Check this is still the latest main commit
+      - name: Check latest main commit
+        if: steps.gate.outputs.run == 'true'
         id: revision
-        run: |
-          latest=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
-          if [ "$latest" = "$GITHUB_SHA" ]; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "current=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping an older commit."
-          fi
-
-      - name: Configure SSH
-        if: steps.revision.outputs.current == 'true'
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-          DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
-        run: |
-          set -eu
-          [[ "$DEPLOY_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]] || { echo "Invalid DEPLOY_HOST"; exit 1; }
-          [[ "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || { echo "Invalid DEPLOY_USER"; exit 1; }
-          [[ "$DEPLOY_PORT" =~ ^[0-9]{1,5}$ ]] && (( 10#$DEPLOY_PORT >= 1 && 10#$DEPLOY_PORT <= 65535 )) || { echo "Invalid DEPLOY_PORT"; exit 1; }
-          test -n "$DEPLOY_SSH_KEY" && test -n "$DEPLOY_KNOWN_HOSTS"
-          dir="$RUNNER_TEMP/formation-ssh"
-          mkdir -m 700 "$dir"
-          printf '%s\n' "$DEPLOY_SSH_KEY" > "$dir/id"
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$dir/known_hosts"
-          chmod 600 "$dir/id" "$dir/known_hosts"
-          cat > "$dir/config" <<EOF
-          Host formation-deploy
-            HostName $DEPLOY_HOST
-            User $DEPLOY_USER
-            Port $DEPLOY_PORT
-            IdentityFile $dir/id
-            UserKnownHostsFile $dir/known_hosts
-            IdentitiesOnly yes
-            StrictHostKeyChecking yes
-            BatchMode yes
-            ConnectTimeout 20
-          EOF
-          chmod 600 "$dir/config"
-
-      - name: Transfer and deploy release
-        if: steps.revision.outputs.current == 'true'
+        shell: bash
         run: |
           set -euo pipefail
-          config="$RUNNER_TEMP/formation-ssh/config"
-          release="/opt/formation-football/releases/$GITHUB_SHA"
-          schema=$(git rev-parse "HEAD:src/FormationFootball.Infrastructure/Migrations")
-          ssh -F "$config" formation-deploy "mkdir -p '$release'"
-          scp -F "$config" deploy/compose.production.yml deploy/deploy.sh "formation-deploy:$release/"
-          docker save \
-            "formation-football-api:$GITHUB_SHA" \
-            "formation-football-web:$GITHUB_SHA" \
-            "formation-football-migrate:$GITHUB_SHA" \
-            | gzip | ssh -F "$config" formation-deploy "bash -o pipefail -c 'gzip -d | docker load'"
-          ssh -F "$config" formation-deploy "bash '$release/deploy.sh' '$GITHUB_SHA' '$schema'"
+          latest=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [[ "$latest" == "$GITHUB_SHA" ]]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'current=false' >> "$GITHUB_OUTPUT"
+            echo 'Skipping an older commit.'
+          fi
 
-      - name: Remove temporary SSH files
-        if: always()
-        run: |
-          dir="$RUNNER_TEMP/formation-ssh"
-          rm -f -- "$dir/id" "$dir/known_hosts" "$dir/config"
-          rmdir -- "$dir" 2>/dev/null || true
+      - name: Authenticate to Google Cloud
+        if: steps.revision.outputs.current == 'true'
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+          create_credentials_file: true
+          export_environment_variables: true
+
+      - name: Set up gcloud
+        if: steps.revision.outputs.current == 'true'
+        uses: google-github-actions/setup-gcloud@v3
+
+      - name: Check or deploy over IAP
+        if: steps.revision.outputs.current == 'true'
+        shell: bash
+        env:
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          GCP_ZONE: ${{ vars.GCP_ZONE }}
+          GCP_VM_NAME: ${{ vars.GCP_VM_NAME }}
+          GCP_VM_HOST_KEY: ${{ vars.GCP_VM_HOST_KEY }}
+          CHECK_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.check_only && 'true' || 'false' }}
+          DEPLOY_ENABLED: ${{ vars.GCP_DEPLOY_ENABLED }}
+        run: bash deploy/gcp-iap-deploy.sh
