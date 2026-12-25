@@ -13,6 +13,8 @@ root=/opt/formation-football
 shared="$root/shared"
 release="$root/releases/$sha"
 compose="$release/compose.production.yml"
+
+cd -- "$release"
 mkdir -p "$shared/backups"
 exec 9>"$shared/deploy.lock"
 flock -n 9 || { echo "Another deployment is running" >&2; exit 1; }
